@@ -5,7 +5,7 @@ Naufal Zainul Zaki · 202310370311217
 
 Aplikasi ini dirancang untuk membantu pengguna berlatih menulis satu huruf dan melihat hasil pengenalan dari CNN dan ResNet-18. Huruf besar dan kecil masuk ke kelas yang sama.
 
-**Status** — Pelatihan dan evaluasi lokal selesai. Halaman awal Streamlit tersedia. Integrasi prediksi, Grad-CAM dan demo publik masih dalam persiapan.
+**Status** — Pelatihan dan evaluasi lokal selesai. Prediksi dan Grad-CAM kedua model tersedia di Streamlit lokal. Demo publik belum diterbitkan.
 
 ## Hasil pelatihan lokal
 
@@ -28,7 +28,7 @@ Pada epoch 10–12, loss latih ResNet-18 turun dari 0,0642 ke 0,0527 sedangkan l
 
 ```text
 emnist-letters-web/
-├── app.py                         Halaman awal Streamlit
+├── app.py                         Aplikasi Streamlit
 ├── assets/
 │   ├── screenshots/               Tangkapan layar aplikasi
 │   ├── graphs/                    Grafik pilihan untuk README
@@ -45,9 +45,11 @@ emnist-letters-web/
 │   └── metrics/                   Metrik dan riwayat training
 ├── src/
 │   ├── __init__.py
-│   ├── preprocessing.py           Kerangka praproses
-│   ├── prediction.py              Kerangka inferensi
-│   └── gradcam.py                 Kerangka penjelasan prediksi
+│   ├── preprocessing.py           Praproses
+│   ├── prediction.py              Inferensi
+│   ├── gradcam.py                 Grad-CAM kelas teratas
+│   ├── networks.py                Arsitektur dari notebook
+│   └── web/                       Kanvas, kuis dan evaluasi
 ├── tests/test_structure.py
 ├── .gitignore
 ├── pyproject.toml
@@ -55,7 +57,19 @@ emnist-letters-web/
 └── README.md
 ```
 
-## Menjalankan halaman awal
+## Menggunakan Latih Huruf
+
+- **Eksplorasi** — Tulis satu huruf, tekan **Analisis huruf**, atau unggah PNG, JPEG, atau WebP hingga 10 MB. Gunakan latar polos yang kontras. Pilihan contoh A, B, G, M, R dan S mengirim goresan ke model yang sama.
+- **Grad-CAM** — Klik peta untuk memperbesar. Aplikasi memakai gradien logit prediksi teratas terhadap aktivasi 7 × 7 sebelum pooling terakhir CNN atau setelah tahap residual ketiga ResNet-18. Gradien dirata-ratakan secara spasial untuk memberi bobot tiap kanal. ReLU mempertahankan dukungan positif. Setiap peta dinormalisasi sendiri. Jika tidak ada aktivasi positif, aplikasi menampilkannya secara eksplisit.
+- **Kuis** — Tulis lima huruf acak. Skor mengikuti prediksi ResNet-18 yang dipilih berdasarkan F1 validasi. Kesalahan pengenalan tetap mungkin terjadi.
+- **Evaluasi** — Bandingkan hasil uji resmi dan pilih huruf untuk melihat kesalahan dari confusion matrix. Skor softmax untuk satu gambar tidak mengukur akurasi keseluruhan.
+
+Kanvas dan unggahan sudah tegak. Praproses memilih polaritas berdasarkan tepi gambar, memangkas latar, menyesuaikan sisi terpanjang menjadi 22 piksel, lalu memusatkan huruf pada masukan 28 × 28. Hindari foto berisi bayangan, garis buku, atau beberapa huruf.
+
+## Menjalankan website
+
+Siapkan `models/CNN.pt`, `models/ResNet18.pt` dan `models/config.json` dari ekspor notebook serta folder `results/metrics/`. Dua berkas bobot bersifat lokal dan diabaikan Git. Jika belum tersedia, jalankan notebook pelatihan sampai bagian ekspor dan ekstrak `hasil_emnist.zip` di akar repo. Aplikasi memakai state_dict dan arsitektur di `src/networks.py` agar gradien dapat dihitung pada lapisan yang dipilih. Inferensi berjalan di CPU.
+
 
 Gunakan Python 3.11–3.13 dan PDM. Dari akar repo, jalankan perintah berikut.
 
@@ -65,7 +79,7 @@ pdm run test
 pdm run start
 ```
 
-PDM mengelola dependensi halaman awal. [Notebook pelatihan](notebooks/01_training_emnist_letters.ipynb) memakai lingkungan Google Colab tersendiri. Ikuti [panduan dataset](data/README.md), lalu unggah ZIP EMNIST Letters saat diminta. Ekstrak `hasil_emnist.zip` ke akar repo agar berkas masuk ke `models/` dan `results/`. Pilih grafik untuk dokumentasi dari hasil tersebut setelah eksperimen selesai.
+PDM mengelola dependensi aplikasi. [Notebook pelatihan](notebooks/01_training_emnist_letters.ipynb) memakai lingkungan Google Colab tersendiri. Ikuti [panduan dataset](data/README.md), lalu unggah ZIP EMNIST Letters saat diminta. Ekstrak `hasil_emnist.zip` ke akar repo agar berkas masuk ke `models/` dan `results/`. Pilih grafik untuk dokumentasi dari hasil tersebut setelah eksperimen selesai.
 
 ## Rancangan eksperimen
 
@@ -75,7 +89,7 @@ Bandingkan akurasi dan F1 makro kedua model pada pembagian yang sama. Tinjau pas
 
 ## Sebelum pengumpulan
 
-- [ ] Dokumentasikan dependensi, langkah instalasi dan perintah menjalankan aplikasi.
+- [x] Dokumentasikan dependensi, langkah instalasi dan perintah menjalankan aplikasi.
 - [x] Lengkapi notebook dengan hasil eksperimen, grafik dan pembahasan.
-- [ ] Dokumentasikan cara memperoleh dan memuat bobot model.
+- [x] Dokumentasikan cara memperoleh dan memuat bobot model.
 - [ ] Uji aplikasi dari instalasi baru dan tambahkan tautan demo publik.

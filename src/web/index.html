@@ -1,0 +1,37 @@
+<div id="app" lang="id">
+<header><div class="wrap row">
+<div class="brand"><span data-icon="logo"></span>Latih Huruf</div>
+<nav><button data-tab="studio" class="selected">Eksplorasi</button><button data-tab="quiz">Kuis</button><button data-tab="stats">Evaluasi</button></nav>
+<button id="help"><span data-icon="help"></span>Panduan</button>
+</div></header>
+<main class="wrap">
+<div class="intro row"><div><h1 id="title">Kenali <em>hurufmu.</em></h1>
+<p id="subtitle">Tulis satu huruf A–Z dan bandingkan cara dua model membacanya.</p></div>
+<div class="status"><i></i>2 model aktif</div></div>
+<div id="workspace">
+<div id="quizbar" hidden></div>
+<div class="columns">
+<div class="paper">
+<div class="toolbar row">
+<div class="tabs"><button id="draw" class="selected"><span data-icon="pen"></span>Gambar</button><button id="upload"><span data-icon="upload"></span>Unggah</button></div>
+<input id="file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+<div class="tools"><button id="undo" aria-label="Urungkan" title="Urungkan"><span data-icon="undo"></span></button><button id="clear" title="Bersihkan kanvas"><span data-icon="trash"></span>Hapus</button></div>
+</div>
+<div class="board">
+<div id="hint" hidden>Tulis satu huruf di sini</div>
+<canvas width="600" height="600" aria-label="Kanvas untuk menulis satu huruf"></canvas>
+</div>
+<div class="samples">Coba contoh <button>A</button><button>B</button><button>G</button><button>M</button><button>R</button><button>S</button></div>
+<button class="primary" id="predict">Analisis huruf <span data-icon="arrow"></span></button>
+</div>
+<div class="results">
+<div class="row result-title"><h2>Hasil prediksi</h2><small id="agreement" aria-live="polite"></small></div>
+<div id="cards"></div>
+<div class="legend"><button id="explain">Grad-CAM <span data-icon="help"></span></button><span>Rendah</span><i></i><span>Tinggi</span></div>
+</div>
+</div></div>
+<div id="stats" hidden></div>
+<div class="bottom row"><span>EMNIST Letters &nbsp; / &nbsp; 26 kelas</span><span>Naufal Zainul Zaki · UMM</span></div>
+</main>
+<dialog><div class="row"><h2 id="modalTitle"></h2><button id="close" aria-label="Tutup">×</button></div><div id="content"></div></dialog>
+</div>

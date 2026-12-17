@@ -1,0 +1,65 @@
+import base64
+import unittest
+from io import BytesIO
+
+import torch
+from PIL import Image, ImageDraw, ImageOps
+
+from src.gradcam import explain
+from src.prediction import Predictor, ROOT
+from src.preprocessing import prepare
+
+
+def encode(image):
+    stream = BytesIO()
+    image.save(stream, format="PNG")
+    return stream.getvalue()
+
+
+def glyph():
+    image = Image.new("L", (150,150), 255)
+    pen = ImageDraw.Draw(image)
+    pen.line([(28,130),(74,16),(122,130)], fill=0,width=12)
+    pen.line([(41,89),(107,89)], fill=0,width=12)
+    return image
+
+
+class InputTests(unittest.TestCase):
+    def test_blank(self):
+        with self.assertRaises(ValueError):
+            prepare(encode(Image.new("L", (100,100),255)))
+
+    def test_polarity(self):
+        x = prepare(encode(glyph()))
+        self.assertEqual(tuple(x.shape),(1,1,28,28))
+        torch.testing.assert_close(x,prepare(encode(ImageOps.invert(glyph()))))
+
+
+@unittest.skipUnless(all((ROOT/"models"/f"{m}.pt").exists() for m in ["CNN","ResNet18"]),
+                     "Ekstrak hasil_emnist.zip untuk tes bobot")
+class IntegrationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        torch.set_num_threads(3)
+        cls.predictor = Predictor()
+
+    def test_gradcam_matches_forward(self):
+        x = prepare(encode(glyph()))
+        for name,net in self.predictor.models.items():
+            logits,cam = explain(net,x,name)
+            torch.testing.assert_close(logits, net(x)[0])
+            self.assertEqual(cam.shape,(7,7))
+            self.assertTrue(torch.isfinite(cam).all())
+            self.assertGreaterEqual(cam.min().item(),0)
+            self.assertAlmostEqual(cam.max().item(),1.0)
+            self.assertTrue(all(p.grad is None for p in net.parameters()))
+
+    def test_predictions(self):
+        results = self.predictor.predict(encode(glyph()))
+        self.assertEqual([m["model"] for m in results],["CNN","ResNet18"])
+        for answer in results:
+            self.assertEqual(len(answer["top"]),3)
+            self.assertEqual(answer["top"][0][0],"A")
+            img = Image.open(BytesIO(base64.b64decode(answer["heat"])))
+            self.assertEqual(img.size,(280,280))
+        self.assertNotEqual(results[0]["heat"],results[1]["heat"])
