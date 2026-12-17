@@ -1,0 +1,15 @@
+[project]
+name = "emnist-letters-web"
+version = "0.1.0"
+description = "Pengenalan huruf tulisan tangan A–Z dengan CNN dan ResNet-18"
+authors = [{name = "Naufal Zainul Zaki"}]
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+dependencies = ["streamlit>=1.45,<2"]
+
+[tool.pdm]
+distribution = false
+
+[tool.pdm.scripts]
+start = "streamlit run app.py --browser.gatherUsageStats false"
+test = "python -m unittest discover -s tests"

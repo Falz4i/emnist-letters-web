@@ -22,3 +22,9 @@ models/*
 *.keras
 *.h5
 runs/
+
+.pdm-python
+.pdm-build/
+__pypackages__/
+hasil_emnist/
+!models/config.json

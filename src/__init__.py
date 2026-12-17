@@ -1,0 +1,1 @@
+"""Modul aplikasi EMNIST Letters."""
