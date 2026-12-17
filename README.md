@@ -1,95 +1,302 @@
-# Pengenalan huruf tulisan tangan A–Z
+# Latih Huruf
 
-Proyek UAP Pembelajaran Mesin · Kelas A · Tema Education  
-Naufal Zainul Zaki · 202310370311217
+**Pengembangan Aplikasi Web Interaktif untuk Pengenalan Huruf Alfabet Tulisan Tangan Menggunakan Perbandingan CNN dan ResNet-18 dengan Visualisasi Grad-CAM**
 
-Aplikasi ini dirancang untuk membantu pengguna berlatih menulis satu huruf dan melihat hasil pengenalan dari CNN dan ResNet-18. Huruf besar dan kecil masuk ke kelas yang sama.
+Latih Huruf membaca satu huruf tulisan tangan A–Z dari kanvas atau unggahan. Pengguna dapat membandingkan tiga tebakan teratas tiap model, melihat bagian gambar yang mendukung prediksinya, lalu mencoba kuis lima huruf.
 
-**Status** — Pelatihan dan evaluasi lokal selesai. Prediksi dan Grad-CAM kedua model tersedia di Streamlit lokal. Demo publik belum diterbitkan.
+**UAP Pembelajaran Mesin 7A** · Informatika, Universitas Muhammadiyah Malang · Tema Education
 
-## Hasil pelatihan lokal
+[Naufal Zainul Zaki](https://github.com/Falz4i) · NIM 202310370311217
 
-[Notebook dengan output](notebooks/02_hasil_training_lokal.ipynb) · [Tabel lengkap](results/metrics/perbandingan.csv) · [Kurva belajar](results/figures/kurva_belajar.png) · [Confusion matrix](results/figures/confusion_matrix.png)
+| Gambar masukan | Grad-CAM CNN | Grad-CAM ResNet-18 |
+| :---: | :---: | :---: |
+| ![Gambar uji sintetis huruf A](assets/gradcam/contoh-A.png) | ![CNN menyorot garis tengah A](assets/gradcam/CNN-A.png) | ![ResNet-18 menyorot bagian bawah A](assets/gradcam/ResNet18-A.png) |
+| [Buka contoh A](assets/gradcam/contoh-A.png) | Prediksi **A** | Prediksi **A** |
 
-| Model | Akurasi uji | F1 makro uji | Benar dari 20.800 | Waktu pelatihan |
-| --- | ---: | ---: | ---: | ---: |
-| CNN | 94,46% | 0,9445 | 19.647 | 59 detik |
-| ResNet-18 | 95,01% | 0,9501 | 19.762 | 10 menit 45 detik |
+Kedua model mengenali contoh A yang sama. CNN memberi dukungan terbesar di sekitar garis melintang, sedangkan ResNet-18 menyorot area di bawah garis tersebut. Contoh sintetis ini berasal dari [pengujian aplikasi](tests/test_inference.py). Kedua peta dihasilkan dengan bobot terlatih. [Cara membaca Grad-CAM](#membaca-grad-cam).
 
-Pelatihan menggunakan RTX 3050 Laptop GPU, PyTorch 2.8.0 CUDA 12.8, presisi campuran bfloat16, seed 217 dan 12 epoch per model. Dari 124.800 contoh latih resmi, 112.320 digunakan untuk pelatihan dan 12.480 untuk validasi.
+**Hasil utama.** Pada 20.800 gambar uji EMNIST Letters, ResNet-18 mengenali **95,01%** gambar dengan benar dan CNN **94,46%**. Selisihnya 115 gambar. CNN selesai dilatih dalam sekitar satu menit dan memiliki sekitar 1/91 jumlah parameter ResNet-18.
 
-Pemilihan berdasarkan F1 makro validasi menghasilkan bobot epoch 10 untuk kedua model. ResNet-18 unggul pada validasi (0,9505 dibanding 0,9454) dan mengklasifikasikan 115 gambar tambahan dengan benar pada data uji. Selisih akurasi uji 0,55 poin persentase tersebut memerlukan sekitar 91 kali jumlah parameter dan 10,85 kali durasi pelatihan CNN. Kecepatan inferensi web perlu diukur tersendiri.
+[Instalasi](#instalasi) · [Panduan demo](#panduan-demo) · [Dataset](#dataset) · [Arsitektur](#arsitektur) · [Pelatihan](#pelatihan) · [Hasil](#hasil-pengujian) · [Analisis kesalahan](#analisis-kesalahan) · [Struktur proyek](#struktur-proyek) · [Referensi](#referensi)
 
-Kedua model paling sering tertukar antara I dan L. Pada ResNet-18, 171 contoh I terbaca sebagai L dan 169 contoh L terbaca sebagai I. Jumlahnya 340 dari 1.038 kesalahan, sekitar 32,8%. Kemiripan goresan vertikal pada huruf besar dan kecil merupakan dugaan yang perlu diperiksa lewat contoh visual.
+## Instalasi
 
-Pada epoch 10–12, loss latih ResNet-18 turun dari 0,0642 ke 0,0527 sedangkan loss validasi naik dari 0,1581 ke 0,1781. Gejala ini mendukung penggunaan bobot epoch 10. Hasil satu seed pada EMNIST belum mengukur kemampuan generalisasi ke gambar kanvas pengguna.
+Aplikasi berjalan lokal melalui Streamlit. Tautan demo publik belum tersedia. Untuk melihat hasil eksperimen tanpa memasang aplikasi, buka [notebook dengan seluruh output](notebooks/02_hasil_training_lokal.ipynb).
+
+### 1. Siapkan lingkungan
+
+Gunakan Python 3.11–3.13, Git, dan PDM. Inferensi serta Grad-CAM berjalan di CPU. Lewati perintah kloning jika sudah memiliki folder proyek.
+
+```bash
+git clone https://github.com/Falz4i/emnist-letters-web.git
+cd emnist-letters-web
+python -m pip install pdm
+pdm install
+```
+
+[pyproject.toml](pyproject.toml) menetapkan dependensi aplikasi. [pdm.lock](pdm.lock) menyimpan versi yang diselesaikan PDM. Notebook pelatihan memakai lingkungan terpisah.
+
+### 2. Siapkan bobot dan metrik
+
+> **Penting untuk pengguna yang baru melakukan kloning.** Git mengabaikan berkas `.pt` dan arsip ZIP. Kode aplikasi membutuhkan dua bobot terlatih sebelum dapat menampilkan prediksi.
+
+Jika sudah memiliki `hasil_emnist.zip` dari notebook, ekstrak isinya ke direktori utama proyek. Jika belum, ikuti [langkah pelatihan](#menjalankan-ulang-eksperimen). Gunakan bobot, konfigurasi, dan metrik dari eksperimen yang sama. Simpan salinan hasil lama sebelum mengganti berkas.
+
+| Berkas yang dibaca aplikasi | Fungsi |
+| --- | --- |
+| `models/CNN.pt` dan `models/ResNet18.pt` | Bobot PyTorch dalam bentuk `state_dict` |
+| [models/config.json](models/config.json) | Urutan kelas, dimensi masukan, dan konfigurasi eksperimen |
+| [perbandingan.csv](results/metrics/perbandingan.csv) | Metrik ringkasan kedua model |
+| [CNN_confusion.csv](results/metrics/CNN_confusion.csv) dan [ResNet18_confusion.csv](results/metrics/ResNet18_confusion.csv) | Jumlah prediksi untuk setiap pasangan huruf |
+
+Aplikasi memuat definisi jaringan dari [src/networks.py](src/networks.py) agar bisa mengambil aktivasi internal untuk Grad-CAM. Ekspor `*.torchscript.pt` tersedia dalam arsip hasil untuk keperluan lain. Dataset mentah hanya diperlukan saat melatih ulang.
+
+### 3. Jalankan dan periksa
+
+```bash
+pdm run test
+pdm run start
+```
+
+Buka URL lokal yang dicetak Streamlit di terminal. Hentikan server dengan `Ctrl+C`. Di Windows, [Buka Latih Huruf.cmd](Buka%20Latih%20Huruf.cmd) memakai Python aktif dan alamat [127.0.0.1:8521](http://127.0.0.1:8521). Jika dependensi hanya ada di lingkungan PDM, gunakan `pdm run start`.
+
+Enam pengujian mencakup struktur repo, sintaks notebook, gambar kosong, polaritas gambar, kesesuaian keluaran Grad-CAM dengan inferensi biasa, dan prediksi contoh A. Dua pengujian integrasi akan dilewati jika bobot tidak tersedia. Periksa apakah laporan memuat `skipped`.
+
+## Panduan demo
+
+| Mode | Langkah | Yang diamati |
+| --- | --- | --- |
+| **Eksplorasi** | Pilih contoh A, B, G, M, R, atau S. Gambar huruf sendiri lalu tekan **Analisis huruf**. | Huruf pilihan CNN dan ResNet-18, tiga skor softmax teratas, serta kesepakatan kedua model. |
+| **Unggah** | Pilih satu gambar PNG, JPEG, atau WebP hingga 10 MB. Gunakan latar polos dan goresan kontras. | Hasil analisis muncul otomatis. Klik **Gambar** untuk kembali ke kanvas. |
+| **Grad-CAM** | Klik peta warna di kartu masing-masing model. | Peta berukuran lebih besar, kelas yang dijelaskan, dan lapisan yang digunakan. |
+| **Kuis** | Tulis lima huruf acak satu per satu dan tekan **Periksa jawaban**. | Skor bertambah ketika prediksi ResNet-18 sesuai dengan huruf yang diminta. |
+| **Evaluasi** | Pilih huruf asli, misalnya I, lalu bandingkan kedua model. | Jumlah prediksi benar dari 800 gambar dan tiga kesalahan paling umum pada data uji. |
+
+**Skenario demo singkat.** Mulai dari A, buka dua peta Grad-CAM, lalu gambar I dan L dengan gaya tulisan yang mirip. Jika hasilnya berbeda, lihat skor kedua dan ketiga. Buka **Evaluasi** untuk memeriksa seberapa sering kedua huruf tertukar pada data uji. Skor kuis mengikuti keputusan model sehingga tulisan yang terbaca oleh manusia tetap dapat dinilai salah.
+
+### Membaca Grad-CAM
+
+[Implementasi Grad-CAM](src/gradcam.py) menjelaskan kelas dengan skor tertinggi dari setiap model. Jika CNN memilih G dan ResNet-18 memilih Q, kedua peta menjelaskan kelas yang berbeda.
+
+1. Ambil aktivasi **7 × 7** dari blok konvolusi terakhir CNN sebelum pooling atau tahap residual ketiga ResNet-18.
+2. Hitung gradien logit kelas terpilih terhadap aktivasi tersebut. Rata-rata gradien spasial menjadi bobot tiap kanal.
+3. Jumlahkan aktivasi berbobot, lalu terapkan ReLU untuk mempertahankan kontribusi positif.
+4. Normalisasi setiap peta secara terpisah, perbesar dengan interpolasi bilinear, lalu tampilkan bersama goresan masukan.
+
+Kuning menandai dukungan positif paling kuat dalam satu peta. Biru tua menunjukkan dukungan rendah. Bandingkan **lokasi** sorotan antarjaringan. Intensitas kedua peta memiliki skala masing-masing. Karena sumbernya hanya 7 × 7, batas sorotan bersifat kasar. Aplikasi memberi keterangan jika tidak ada aktivasi positif.
+
+## Dataset
+
+[EMNIST Letters dari NIST](https://www.nist.gov/itl/products-and-services/emnist-dataset) berisi gambar abu-abu 28 × 28 piksel. Huruf kapital dan kecil bergabung dalam 26 kelas. Sebagai contoh, `A` dan `a` memiliki target yang sama. Aplikasi menerima satu karakter per gambar.
+
+![Contoh 26 huruf dari bagian latih setelah koreksi orientasi](results/figures/contoh_huruf.png)
+
+| Bagian | Gambar per huruf | Total | Penggunaan |
+| --- | ---: | ---: | --- |
+| Latih | 4.320 | 112.320 | Memperbarui bobot |
+| Validasi | 480 | 12.480 | Memilih epoch dan mengatur laju belajar |
+| Uji resmi | 800 | 20.800 | Mengukur performa akhir |
+| **Total** | **5.600** | **145.600** | **26 kelas seimbang** |
+
+Validasi mengambil 10% dari 124.800 gambar latih resmi secara terstratifikasi dengan seed 217. Kedua model memakai pembagian yang sama tanpa augmentasi. [Distribusi per kelas](results/metrics/distribusi.csv).
+
+### Praproses
+
+| Tahap | File IDX saat pelatihan | Kanvas dan unggahan web |
+| --- | --- | --- |
+| Orientasi | Tukar sumbu tinggi dan lebar untuk memperbaiki orientasi penyimpanan. | Pertahankan tulisan tegak dan ikuti orientasi EXIF gambar. |
+| Latar dan ukuran | Gunakan citra satu kanal 28 × 28 yang tersedia. | Perkirakan warna latar dari tepi, pangkas ruang kosong, sesuaikan sisi terpanjang menjadi 22 piksel dan pusatkan pada bidang 28 × 28. |
+| Normalisasi | Bagi intensitas piksel dengan 255. | Hasilkan goresan terang pada latar gelap, lalu bagi dengan 255. |
+| Label | Geser label 1–26 menjadi 0–25. | Petakan indeks keluaran kembali ke A–Z. |
+
+[Praproses web](src/preprocessing.py) menolak gambar kosong dan goresan yang terlalu kecil. Foto dengan garis buku, bayangan, atau beberapa karakter dapat membuat pemotongan keliru.
+
+## Arsitektur
+
+Kedua model dilatih dari awal. Dimensi di bawah ditulis dalam urutan kanal × tinggi × lebar, tanpa dimensi batch. Keluaran akhir berupa 26 logit. Softmax digunakan untuk menyajikan skor prediksi.
+
+### CNN
+
+| Tahap | Operasi | Keluaran |
+| --- | --- | --- |
+| Masukan | Gambar abu-abu | 1 × 28 × 28 |
+| Blok 1 | Konvolusi 3 × 3, BatchNorm, ReLU, MaxPool 2 × 2 | 32 × 14 × 14 |
+| Blok 2 | Urutan yang sama, 64 kanal | 64 × 7 × 7 |
+| Blok 3 | Urutan yang sama, 128 kanal | 128 × 3 × 3 |
+| Klasifikasi | Flatten, dropout 0,3, linear | 1.152 → 26 |
+
+### ResNet-18
+
+| Tahap | Operasi | Keluaran |
+| --- | --- | --- |
+| Konvolusi awal | Kernel 3 × 3, stride 1, BatchNorm, ReLU | 64 × 28 × 28 |
+| Tahap 1 | 2 BasicBlock, stride awal 1 | 64 × 28 × 28 |
+| Tahap 2 | 2 BasicBlock, stride awal 2 | 128 × 14 × 14 |
+| Tahap 3 | 2 BasicBlock, stride awal 2 | 256 × 7 × 7 |
+| Tahap 4 | 2 BasicBlock, stride awal 2 | 512 × 4 × 4 |
+| Klasifikasi | Adaptive average pooling, flatten, linear | 512 → 26 |
+
+Setiap BasicBlock menjumlahkan keluaran dua konvolusi dengan jalur pintas sebelum ReLU. Saat ukuran berubah, proyeksi 1 × 1 menyamakan dimensi. Konvolusi awal menerima satu kanal dan tidak diikuti max pooling agar detail citra kecil tetap tersedia. Perbedaan kapasitas dan kedalaman ikut memengaruhi hasil, sehingga eksperimen membandingkan dua arsitektur secara keseluruhan.
+
+## Pelatihan
+
+| Pengaturan | Nilai pada eksperimen lokal |
+| --- | --- |
+| Perangkat | NVIDIA GeForce RTX 3050 Laptop GPU |
+| Framework | PyTorch 2.8.0+cu128 |
+| Presisi | Autocast bfloat16 saat latihan, float32 saat validasi dan uji |
+| Optimizer | AdamW, learning rate awal 0,001 dan weight decay 0,0001 |
+| Fungsi loss | CrossEntropyLoss |
+| Batch dan seed | 128 dan 217 |
+| Penjadwal | ReduceLROnPlateau berdasarkan F1 makro validasi, faktor 0,5 dan patience 1 |
+| Penghentian dini | Setelah 3 epoch tanpa perbaikan F1 makro validasi |
+| Durasi | Kedua model mencapai batas 12 epoch. Bobot terbaik keduanya berasal dari epoch 10. |
+
+![Kurva loss, akurasi dan F1 makro untuk CNN serta ResNet-18](results/figures/kurva_belajar.png)
+
+Pada ResNet-18, loss latih turun dari 0,0642 pada epoch 10 menjadi 0,0527 pada epoch 12. Dalam rentang yang sama, loss validasi naik dari 0,1581 menjadi 0,1781. Pola ini menunjukkan kemungkinan overfitting. F1 makro validasi mencapai nilai tertinggi pada epoch 10, sehingga evaluasi menggunakan bobot dari epoch tersebut.
+
+Riwayat lengkap tersedia untuk [CNN](results/metrics/CNN_history.csv) dan [ResNet-18](results/metrics/ResNet18_history.csv).
+
+### Menjalankan ulang eksperimen
+
+1. Siapkan lima berkas EMNIST Letters sesuai [panduan data](data/README.md). Untuk Colab, gabungkan kelimanya dalam `EMNIST-Letters.zip` atau pilih kelimanya saat diminta.
+2. Buka [notebook pelatihan](notebooks/01_training_emnist_letters.ipynb) di Colab, aktifkan GPU jika tersedia dan jalankan semua sel. Untuk penggunaan lokal, letakkan berkas di `data/raw/` dan gunakan kernel yang menyediakan PyTorch, NumPy, pandas, Matplotlib, scikit-learn serta IPython.
+3. Periksa distribusi kelas, orientasi contoh gambar, dan riwayat kedua model. Notebook memilih bobot berdasarkan F1 makro validasi sebelum menguji kedua jaringan.
+4. Simpan `hasil_emnist.zip` serta notebook dengan outputnya. Salin isi folder `models/` dan `results/` dari ZIP ke lokasi yang sesuai di repo.
+
+[Notebook hasil lokal](notebooks/02_hasil_training_lokal.ipynb) mendokumentasikan eksekusi dengan CUDA dan bfloat16. Notebook utama dapat memakai CPU atau GPU. Perbedaan presisi, perangkat dan versi pustaka dapat memengaruhi hasil.
+
+## Hasil pengujian
+
+| Metrik | CNN | ResNet-18 |
+| --- | ---: | ---: |
+| F1 makro validasi terbaik | 0,9454 | **0,9505** |
+| Akurasi uji | 94,46% | **95,01%** |
+| Presisi makro | 94,46% | **95,02%** |
+| Recall makro | 94,46% | **95,01%** |
+| F1 makro uji | 94,45% | **95,01%** |
+| Loss uji | 0,1686 | **0,1630** |
+| Benar | 19.647 | **19.762** |
+| Salah | 1.153 | **1.038** |
+| Parameter | **122.874** | 11.181.018 |
+| Waktu pelatihan | **59 detik** | 10 menit 45 detik |
+
+[Metrik asli dalam CSV](results/metrics/perbandingan.csv). Akurasi menghitung proporsi seluruh prediksi yang benar. Presisi mengukur berapa banyak prediksi suatu huruf yang tepat. Recall mengukur berapa banyak contoh asli huruf itu yang berhasil dikenali. F1 makro merata-ratakan F1 dari 26 huruf dengan bobot sama. Recall makro sama dengan akurasi karena setiap kelas memiliki 800 contoh uji.
+
+**Pemilihan model.** ResNet-18 memperoleh F1 makro validasi tertinggi sehingga dipakai untuk menilai kuis. Pada data uji, akurasinya unggul 0,55 poin persentase. CNN membutuhkan waktu pelatihan lebih singkat dan memiliki jauh lebih sedikit parameter. Latensi inferensi web belum diukur.
+
+<details>
+<summary><strong>Lihat presisi, recall, dan F1 untuk seluruh 26 huruf</strong></summary>
+
+Setiap nilai di bawah dinyatakan dalam persen. P berarti presisi dan R berarti recall.
+
+| Huruf | CNN P | CNN R | CNN F1 | ResNet-18 P | ResNet-18 R | ResNet-18 F1 |
+| :---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| A | 94,64 | 94,88 | 94,76 | 96,73 | 96,12 | 96,43 |
+| B | 96,18 | 97,62 | 96,90 | 99,37 | 97,88 | 98,61 |
+| C | 97,01 | 97,38 | 97,19 | 97,03 | 98,12 | 97,58 |
+| D | 96,56 | 94,88 | 95,71 | 96,50 | 96,50 | 96,50 |
+| E | 96,88 | 96,88 | 96,88 | 98,97 | 96,38 | 97,66 |
+| F | 98,22 | 96,62 | 97,42 | 98,73 | 96,88 | 97,79 |
+| G | 85,86 | 86,50 | 86,18 | 86,29 | 88,12 | 87,20 |
+| H | 96,20 | 95,00 | 95,60 | 96,39 | 96,75 | 96,57 |
+| I | 77,48 | 73,12 | 75,24 | 76,39 | 75,62 | 76,01 |
+| J | 97,22 | 96,12 | 96,67 | 96,16 | 97,12 | 96,64 |
+| K | 96,44 | 98,25 | 97,34 | 98,25 | 98,50 | 98,38 |
+| L | 74,79 | 78,25 | 76,48 | 76,62 | 76,62 | 76,62 |
+| M | 98,03 | 99,62 | 98,82 | 98,88 | 99,62 | 99,25 |
+| N | 95,85 | 95,25 | 95,55 | 95,69 | 97,12 | 96,40 |
+| O | 96,31 | 97,88 | 97,09 | 97,24 | 97,00 | 97,12 |
+| P | 98,27 | 99,12 | 98,69 | 98,51 | 99,12 | 98,82 |
+| Q | 85,75 | 87,25 | 86,49 | 88,71 | 88,38 | 88,54 |
+| R | 96,85 | 96,00 | 96,42 | 96,40 | 97,00 | 96,70 |
+| S | 98,62 | 98,38 | 98,50 | 98,75 | 98,62 | 98,69 |
+| T | 97,61 | 97,00 | 97,30 | 97,41 | 98,75 | 98,08 |
+| U | 94,96 | 94,12 | 94,54 | 95,67 | 93,88 | 94,76 |
+| V | 95,56 | 94,12 | 94,84 | 93,23 | 94,62 | 93,92 |
+| W | 98,63 | 99,00 | 98,81 | 99,62 | 98,62 | 99,12 |
+| X | 97,36 | 96,88 | 97,12 | 96,79 | 97,88 | 97,33 |
+| Y | 96,01 | 96,38 | 96,19 | 96,95 | 95,38 | 96,16 |
+| Z | 98,76 | 99,38 | 99,07 | 99,13 | 99,62 | 99,38 |
+
+Sumber tabel [laporan CNN](results/metrics/CNN_kelas.csv) dan [laporan ResNet-18](results/metrics/ResNet18_kelas.csv).
+
+</details>
+
+## Analisis kesalahan
+
+![Confusion matrix kedua model dengan label asli pada baris dan prediksi pada kolom](results/figures/confusion_matrix.png)
+
+Baris menunjukkan huruf asli dan kolom menunjukkan prediksi. Diagonal memuat jawaban benar. Grafik menggunakan persentase per baris, sedangkan tabel berikut menampilkan jumlah gambar dari berkas CSV.
+
+| Huruf asli → prediksi | CNN | ResNet-18 |
+| --- | ---: | ---: |
+| I → L | 191 | 171 |
+| L → I | 155 | 169 |
+| G → Q | 82 | 74 |
+| Q → G | 79 | 80 |
+| U → V | 24 | 37 |
+| V → U | 25 | 22 |
+
+**I dan L merupakan tantangan utama.** Pada ResNet-18, 340 dari 1.038 kesalahan (32,8%) berasal dari pasangan ini. Model mengurangi kesalahan I → L sebanyak 20 gambar dibanding CNN, tetapi menambah 14 kesalahan L → I. Huruf I memiliki F1 terendah pada kedua model. Kemiripan goresan vertikal pada variasi huruf kapital dan kecil merupakan salah satu kemungkinan penjelasan.
+
+**Keunggulan rata-rata tidak merata.** Untuk huruf V, CNN mencapai F1 94,84% dan ResNet-18 93,92%. Perubahan ini dapat ditelusuri dengan memilih U dan V di halaman Evaluasi.
+
+![Contoh kesalahan pada data uji, dari label asli menuju prediksi masing-masing model](results/figures/contoh_kesalahan.png)
+
+## Penggunaan dari Python
+
+Setelah menyiapkan dependensi dan bobot, jalankan kode ini dari akar repo dengan interpreter proyek. Contoh memakai masukan yang sama dengan gambar pembuka README.
+
+```python
+import base64
+from pathlib import Path
+from src.prediction import Predictor
+
+predictor = Predictor()
+image = Path("assets/gradcam/contoh-A.png").read_bytes()
+for result in predictor.predict(image):
+    print(result["model"], result["top"])
+    path = Path(f'{result["model"]}-gradcam.png')
+    path.write_bytes(base64.b64decode(result["heat"]))
+```
+
+Fungsi [Predictor.predict](src/prediction.py) mengembalikan nama model, tiga pasangan huruf dan skor, peta PNG dalam Base64, serta penanda `active` untuk aktivasi positif. Skor softmax satu gambar tidak menyatakan akurasi model pada populasi.
 
 ## Struktur proyek
 
 ```text
 emnist-letters-web/
-├── app.py                         Aplikasi Streamlit
-├── assets/
-│   ├── screenshots/               Tangkapan layar aplikasi
-│   ├── graphs/                    Grafik pilihan untuk README
-│   └── gradcam/                   Contoh visualisasi untuk dokumentasi
-├── data/
-│   ├── README.md                  Sumber dan format EMNIST Letters
-│   └── raw/                       Dataset lokal, diabaikan Git
-├── models/                        Bobot dan konfigurasi hasil ekspor
-├── notebooks/
-│   ├── 01_training_emnist_letters.ipynb
-│   └── 02_hasil_training_lokal.ipynb
+├── app.py                     # Halaman Streamlit dan penghubung ke model
+├── Buka Latih Huruf.cmd       # Peluncur Windows
+├── assets/gradcam/            # Contoh masukan dan dua peta aktual
+├── data/README.md             # Sumber dan penempatan data
+├── models/                    # Konfigurasi dan bobot lokal
+├── notebooks/                 # Pelatihan dan laporan eksperimen lokal
 ├── results/
-│   ├── figures/                   Gambar hasil eksperimen
-│   └── metrics/                   Metrik dan riwayat training
+│   ├── figures/               # Kurva, matriks, dan contoh kesalahan
+│   └── metrics/               # CSV evaluasi dan riwayat per epoch
 ├── src/
-│   ├── __init__.py
-│   ├── preprocessing.py           Praproses
-│   ├── prediction.py              Inferensi
-│   ├── gradcam.py                 Grad-CAM kelas teratas
-│   ├── networks.py                Arsitektur dari notebook
-│   └── web/                       Kanvas, kuis dan evaluasi
-├── tests/test_structure.py
-├── .gitignore
-├── pyproject.toml
-├── pdm.lock
-└── README.md
+│   ├── networks.py            # CNN, BasicBlock, dan ResNet-18
+│   ├── preprocessing.py       # Praproses citra dari web
+│   ├── prediction.py          # Pemuatan bobot dan skor kelas
+│   ├── gradcam.py             # Gradien, pembobotan kanal, dan peta
+│   └── web/                   # HTML, CSS, dan JavaScript interaktif
+├── tests/                     # Uji struktur, input, dan integrasi
+├── pyproject.toml             # Dependensi dan perintah PDM
+└── pdm.lock                   # Versi dependensi aplikasi
 ```
 
-## Menggunakan Latih Huruf
+## Keterbatasan dan pengembangan
 
-- **Eksplorasi** — Tulis satu huruf, tekan **Analisis huruf**, atau unggah PNG, JPEG, atau WebP hingga 10 MB. Gunakan latar polos yang kontras. Pilihan contoh A, B, G, M, R dan S mengirim goresan ke model yang sama.
-- **Grad-CAM** — Klik peta untuk memperbesar. Aplikasi memakai gradien logit prediksi teratas terhadap aktivasi 7 × 7 sebelum pooling terakhir CNN atau setelah tahap residual ketiga ResNet-18. Gradien dirata-ratakan secara spasial untuk memberi bobot tiap kanal. ReLU mempertahankan dukungan positif. Setiap peta dinormalisasi sendiri. Jika tidak ada aktivasi positif, aplikasi menampilkannya secara eksplisit.
-- **Kuis** — Tulis lima huruf acak. Skor mengikuti prediksi ResNet-18 yang dipilih berdasarkan F1 validasi. Kesalahan pengenalan tetap mungkin terjadi.
-- **Evaluasi** — Bandingkan hasil uji resmi dan pilih huruf untuk melihat kesalahan dari confusion matrix. Skor softmax untuk satu gambar tidak mengukur akurasi keseluruhan.
+- Hasil berasal dari satu seed pada EMNIST Letters. Pengujian terpisah dengan tulisan pengguna dan foto ponsel diperlukan untuk mengukur performa aplikasi di luar dataset.
+- Kuis menggunakan pengenal huruf. Skornya tidak mengukur kerapian, arah goresan, atau keterampilan menulis.
+- Evaluasi lanjutan dapat membandingkan ukuran goresan, mengukur latensi CPU, dan memeriksa khusus pasangan I/L dan G/Q. Gunakan data validasi untuk memilih perubahan agar data uji tetap menjadi evaluasi akhir.
 
-Kanvas dan unggahan sudah tegak. Praproses memilih polaritas berdasarkan tepi gambar, memangkas latar, menyesuaikan sisi terpanjang menjadi 22 piksel, lalu memusatkan huruf pada masukan 28 × 28. Hindari foto berisi bayangan, garis buku, atau beberapa huruf.
+## Referensi
 
-## Menjalankan website
-
-Siapkan `models/CNN.pt`, `models/ResNet18.pt` dan `models/config.json` dari ekspor notebook serta folder `results/metrics/`. Dua berkas bobot bersifat lokal dan diabaikan Git. Jika belum tersedia, jalankan notebook pelatihan sampai bagian ekspor dan ekstrak `hasil_emnist.zip` di akar repo. Aplikasi memakai state_dict dan arsitektur di `src/networks.py` agar gradien dapat dihitung pada lapisan yang dipilih. Inferensi berjalan di CPU.
-
-
-Gunakan Python 3.11–3.13 dan PDM. Dari akar repo, jalankan perintah berikut.
-
-```bash
-pdm install
-pdm run test
-pdm run start
-```
-
-PDM mengelola dependensi aplikasi. [Notebook pelatihan](notebooks/01_training_emnist_letters.ipynb) memakai lingkungan Google Colab tersendiri. Ikuti [panduan dataset](data/README.md), lalu unggah ZIP EMNIST Letters saat diminta. Ekstrak `hasil_emnist.zip` ke akar repo agar berkas masuk ke `models/` dan `results/`. Pilih grafik untuk dokumentasi dari hasil tersebut setelah eksperimen selesai.
-
-## Rancangan eksperimen
-
-Gunakan [EMNIST Letters dari NIST](https://www.nist.gov/itl/products-and-services/emnist-dataset) dengan 145.600 citra abu-abu berukuran 28 × 28 piksel dan 26 kelas. Pisahkan validasi dari 124.800 data latih secara terstratifikasi. Gunakan 20.800 data uji resmi setelah memilih bobot terbaik berdasarkan validasi.
-
-Bandingkan akurasi dan F1 makro kedua model pada pembagian yang sama. Tinjau pasangan huruf yang sering tertukar dan contoh kesalahan masing-masing model.
-
-## Sebelum pengumpulan
-
-- [x] Dokumentasikan dependensi, langkah instalasi dan perintah menjalankan aplikasi.
-- [x] Lengkapi notebook dengan hasil eksperimen, grafik dan pembahasan.
-- [x] Dokumentasikan cara memperoleh dan memuat bobot model.
-- [ ] Uji aplikasi dari instalasi baru dan tambahkan tautan demo publik.
+- NIST. [The EMNIST Dataset](https://www.nist.gov/itl/products-and-services/emnist-dataset). Sumber data dan definisi pembagian Letters.
+- Cohen dkk. [EMNIST: an extension of MNIST to handwritten letters](https://arxiv.org/abs/1702.05373). Latar belakang dataset.
+- He dkk. [Deep Residual Learning for Image Recognition](https://arxiv.org/abs/1512.03385). Arsitektur jaringan residual.
+- Selvaraju dkk. [Grad-CAM: Visual Explanations from Deep Networks via Gradient-based Localization](https://arxiv.org/abs/1610.02391). Metode visualisasi berbasis gradien.
