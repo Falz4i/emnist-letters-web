@@ -38,9 +38,9 @@ pdm install
 
 ### 2. Siapkan bobot dan metrik
 
-> **Penting untuk pengguna yang baru melakukan kloning.** Git mengabaikan berkas `.pt` dan arsip ZIP. Kode aplikasi membutuhkan dua bobot terlatih sebelum dapat menampilkan prediksi.
+Kedua bobot terlatih dan metrik sudah disertakan dalam repo. Setelah kloning, aplikasi bisa dijalankan tanpa mengunduh dataset atau melatih ulang. Untuk mengganti model, ikuti [langkah pelatihan](#menjalankan-ulang-eksperimen) dan gunakan bobot, konfigurasi, serta metrik dari eksperimen yang sama.
 
-Jika sudah memiliki `hasil_emnist.zip` dari notebook, ekstrak isinya ke direktori utama proyek. Jika belum, ikuti [langkah pelatihan](#menjalankan-ulang-eksperimen). Gunakan bobot, konfigurasi, dan metrik dari eksperimen yang sama. Simpan salinan hasil lama sebelum mengganti berkas.
+Untuk Streamlit Community Cloud, pilih cabang `main`, berkas utama `app.py` dan Python 3.12. [requirements.txt](requirements.txt) memuat dependensi inferensi CPU. PDM tetap tersedia untuk pengembangan lokal.
 
 | Berkas yang dibaca aplikasi | Fungsi |
 | --- | --- |
@@ -272,7 +272,7 @@ emnist-letters-web/
 ├── Buka Latih Huruf.cmd       # Peluncur Windows
 ├── assets/gradcam/            # Contoh masukan dan dua peta aktual
 ├── data/README.md             # Sumber dan penempatan data
-├── models/                    # Konfigurasi dan bobot lokal
+├── models/                    # Konfigurasi dan bobot terlatih
 ├── notebooks/                 # Pelatihan dan laporan eksperimen lokal
 ├── results/
 │   ├── figures/               # Kurva, matriks, dan contoh kesalahan

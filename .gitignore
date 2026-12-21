@@ -28,3 +28,5 @@ runs/
 __pypackages__/
 hasil_emnist/
 !models/config.json
+!models/CNN.pt
+!models/ResNet18.pt
