@@ -1,5 +1,7 @@
 # Latih Huruf
 
+**[Buka demo interaktif di Streamlit Cloud](https://latih-huruf.streamlit.app/)**
+
 **Pengembangan Aplikasi Web Interaktif untuk Pengenalan Huruf Alfabet Tulisan Tangan Menggunakan Perbandingan CNN dan ResNet-18 dengan Visualisasi Grad-CAM**
 
 Latih Huruf membaca satu huruf tulisan tangan A–Z dari kanvas atau unggahan. Pengguna dapat membandingkan tiga tebakan teratas tiap model, melihat bagian gambar yang mendukung prediksinya, lalu mencoba kuis lima huruf.
@@ -21,7 +23,7 @@ Kedua model mengenali contoh A yang sama. CNN memberi dukungan terbesar di sekit
 
 ## Instalasi
 
-Aplikasi berjalan lokal melalui Streamlit. Tautan demo publik belum tersedia. Untuk melihat hasil eksperimen tanpa memasang aplikasi, buka [notebook dengan seluruh output](notebooks/02_hasil_training_lokal.ipynb).
+Coba [demo publik](https://latih-huruf.streamlit.app/) atau jalankan aplikasi secara lokal melalui Streamlit. Untuk melihat hasil eksperimen tanpa memasang aplikasi, buka [notebook dengan seluruh output](notebooks/02_hasil_training_lokal.ipynb).
 
 ### 1. Siapkan lingkungan
 
