@@ -1,10 +1,12 @@
 import base64
 import unittest
 from io import BytesIO
+from types import SimpleNamespace
 
 import torch
 from PIL import Image, ImageDraw, ImageOps
 
+from src.inference import predict_tensor
 from src.gallery import gallery_input, samples
 from src.words import predict_letters
 from src.gradcam import explain
@@ -86,7 +88,9 @@ class IntegrationTests(unittest.TestCase):
         x = gallery_input("Z", 99)
         image = Image.open(BytesIO(base64.b64decode(samples("Z")[99])))
         self.assertEqual((x*255).byte().numpy().tobytes(), image.tobytes())
-        models = self.predictor.predict_tensor(x)
+        # A predictor cached before the gallery has no predict_tensor method.
+        cached = SimpleNamespace(models=self.predictor.models, classes=self.predictor.classes)
+        models = predict_tensor(cached, x)
         self.assertEqual([m["model"] for m in models], ["CNN", "ResNet18"])
         for m in models:
             self.assertEqual(len(m["top"]), 3)

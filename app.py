@@ -8,6 +8,7 @@ import torch
 from PIL import Image
 
 from src.gallery import gallery_input, samples
+from src.inference import predict_tensor
 from src.prediction import Predictor
 from src.words import predict_letters
 
@@ -47,8 +48,10 @@ def evaluation():
 
 
 def predictor():
-    version = tuple((ROOT/"models"/name).stat().st_mtime_ns
-                    for name in ("CNN.pt", "ResNet18.pt", "config.json"))
+    # Invalidate cached instances when the predictor or model definitions change.
+    files = ("models/CNN.pt", "models/ResNet18.pt", "models/config.json",
+             "src/prediction.py", "src/networks.py", "src/inference.py")
+    version = tuple((ROOT / name).stat().st_mtime_ns for name in files)
     return load_model(version)
 
 
@@ -63,7 +66,7 @@ def analyze():
             x = gallery_input(letter, req.get("index"))
             if req.get("load"):
                 reply["samples"] = samples(letter)
-            reply["models"] = predictor().predict_tensor(x)
+            reply["models"] = predict_tensor(predictor(), x)
         elif "images" in req:
             reply["letters"] = predict_letters(predictor(), req["images"])
         else:
