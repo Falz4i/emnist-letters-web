@@ -1,8 +1,12 @@
 # EMNIST Letters
 
-Sumber resmi [NIST](https://www.nist.gov/itl/products-and-services/emnist-dataset) · [Unduh arsip gzip seluruh varian](https://biometrics.nist.gov/cs_links/EMNIST/gzip.zip)
+**[Unduh EMNIST-Letters.zip (36 MB)](https://github.com/Falz4i/emnist-letters-web/releases/download/dataset-emnist-letters-v1/EMNIST-Letters.zip)** · [Sumber resmi NIST](https://www.nist.gov/itl/products-and-services/emnist-dataset) · [Arsip NIST seluruh varian](https://biometrics.nist.gov/cs_links/EMNIST/gzip.zip)
 
-Pada laptop proyek, lima berkas sudah ada di `../EMNIST Letters/` relatif terhadap akar repo. Tidak perlu menyalinnya. Untuk komputer baru, ekstrak hanya lima berkas berikut dari arsip ZIP ke `data/raw/` di dalam repo. Pertahankan kompresi .gz.
+ZIP di GitHub Releases berisi lima berkas yang digunakan dalam eksperimen ini. Untuk Colab, unggah ZIP saat notebook memintanya. Untuk pelatihan lokal, ekstrak ZIP ke `data/raw/` di dalam repo. Biarkan berkas `.gz` tetap terkompresi.
+
+SHA-256 ZIP proyek untuk verifikasi unduhan adalah `64216f6fbe7f014a6d813279f03e8aff7b2de19bd89b2fc53704d57201b1ebcc`.
+
+Jika mengunduh arsip lengkap dari NIST, pilih hanya lima berkas berikut.
 
 - emnist-letters-mapping.txt
 - emnist-letters-train-images-idx3-ubyte.gz

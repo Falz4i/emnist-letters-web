@@ -1,6 +1,8 @@
 # Latih Huruf
 
-**[Buka demo interaktif di Streamlit Cloud](https://latih-huruf.streamlit.app/)**
+[![Buka demo](https://img.shields.io/badge/Buka_demo-Streamlit-237A46?style=for-the-badge&logo=streamlit&logoColor=white)](https://latih-huruf.streamlit.app/)
+[![Download dataset EMNIST Letters ZIP 36 MB](https://img.shields.io/badge/Download_dataset-ZIP_36_MB-1463A5?style=for-the-badge)](https://github.com/Falz4i/emnist-letters-web/releases/download/dataset-emnist-letters-v1/EMNIST-Letters.zip)
+[![Sumber resmi NIST](https://img.shields.io/badge/Sumber_resmi-NIST-A84B13?style=for-the-badge)](https://www.nist.gov/itl/products-and-services/emnist-dataset)
 
 **Pengembangan Aplikasi Web Interaktif untuk Pengenalan Huruf Alfabet Tulisan Tangan Menggunakan Perbandingan CNN dan ResNet-18 dengan Visualisasi Grad-CAM**
 
@@ -169,7 +171,7 @@ Riwayat lengkap tersedia untuk [CNN](results/metrics/CNN_history.csv) dan [ResNe
 
 ### Menjalankan ulang eksperimen
 
-1. Siapkan lima berkas EMNIST Letters sesuai [panduan data](data/README.md). Untuk Colab, gabungkan kelimanya dalam `EMNIST-Letters.zip` atau pilih kelimanya saat diminta.
+1. [Unduh EMNIST-Letters.zip](https://github.com/Falz4i/emnist-letters-web/releases/download/dataset-emnist-letters-v1/EMNIST-Letters.zip) (36 MB). Untuk Colab, unggah ZIP saat diminta. Untuk komputer lokal, ekstrak lima berkas ke `data/raw/` sesuai [panduan data](data/README.md).
 2. Buka [notebook pelatihan](notebooks/01_training_emnist_letters.ipynb) di Colab, aktifkan GPU jika tersedia dan jalankan semua sel. Untuk penggunaan lokal, letakkan berkas di `data/raw/` dan gunakan kernel yang menyediakan PyTorch, NumPy, pandas, Matplotlib, scikit-learn serta IPython.
 3. Periksa distribusi kelas, orientasi contoh gambar, dan riwayat kedua model. Notebook memilih bobot berdasarkan F1 makro validasi sebelum menguji kedua jaringan.
 4. Simpan `hasil_emnist.zip` serta notebook dengan outputnya. Salin isi folder `models/` dan `results/` dari ZIP ke lokasi yang sesuai di repo.
