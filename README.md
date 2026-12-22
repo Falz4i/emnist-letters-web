@@ -100,6 +100,12 @@ Kuning menandai dukungan positif paling kuat dalam satu peta. Biru tua menunjukk
 
 [EMNIST Letters dari NIST](https://www.nist.gov/itl/products-and-services/emnist-dataset) berisi gambar abu-abu 28 × 28 piksel. Huruf kapital dan kecil bergabung dalam 26 kelas. Sebagai contoh, `A` dan `a` memiliki target yang sama. Aplikasi menerima satu karakter per gambar.
 
+### Mengapa ukuran ZIP proyek 36 MB, sedangkan arsip NIST 562 MB?
+
+[Arsip resmi NIST (sekitar 562 MB)](https://biometrics.nist.gov/cs_links/EMNIST/gzip.zip) mencakup enam varian EMNIST, yaitu ByClass, ByMerge, Balanced, Letters, Digits, dan MNIST. Proyek ini hanya menggunakan **Letters** untuk mengenali huruf A–Z. Karena itu, [ZIP proyek (35,92 MB)](https://github.com/Falz4i/emnist-letters-web/releases/download/dataset-emnist-letters-v1/EMNIST-Letters.zip) hanya memuat [lima berkas Letters](data/README.md). Berkas gambar dan label tetap terkompresi dalam format `.gz`.
+
+**Seluruh 145.600 gambar EMNIST Letters tetap disertakan**, terdiri dari 124.800 gambar latih resmi dan 20.800 gambar uji resmi. Sebagian data latih digunakan untuk validasi seperti ditunjukkan pada tabel berikut.
+
 ![Contoh 26 huruf dari bagian latih setelah koreksi orientasi](results/figures/contoh_huruf.png)
 
 | Bagian | Gambar per huruf | Total | Penggunaan |

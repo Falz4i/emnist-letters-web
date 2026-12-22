@@ -2,7 +2,9 @@
 
 **[Unduh EMNIST-Letters.zip (36 MB)](https://github.com/Falz4i/emnist-letters-web/releases/download/dataset-emnist-letters-v1/EMNIST-Letters.zip)** · [Sumber resmi NIST](https://www.nist.gov/itl/products-and-services/emnist-dataset) · [Arsip NIST seluruh varian](https://biometrics.nist.gov/cs_links/EMNIST/gzip.zip)
 
-ZIP di GitHub Releases berisi lima berkas yang digunakan dalam eksperimen ini. Untuk Colab, unggah ZIP saat notebook memintanya. Untuk pelatihan lokal, ekstrak ZIP ke `data/raw/` di dalam repo. Biarkan berkas `.gz` tetap terkompresi.
+Arsip NIST (sekitar 562 MB) mencakup enam varian EMNIST. ZIP proyek (35,92 MB) hanya memuat lima berkas varian Letters dan mencakup seluruh 145.600 gambar, yaitu 124.800 gambar latih dan 20.800 gambar uji. [Lihat perbandingan arsip dan pembagian data](../README.md#dataset).
+
+Untuk Colab, unggah ZIP saat notebook memintanya. Untuk pelatihan lokal, ekstrak ZIP ke `data/raw/` di dalam repo. Biarkan berkas `.gz` tetap terkompresi.
 
 SHA-256 ZIP proyek untuk verifikasi unduhan adalah `64216f6fbe7f014a6d813279f03e8aff7b2de19bd89b2fc53704d57201b1ebcc`.
 
