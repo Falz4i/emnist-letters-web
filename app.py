@@ -11,13 +11,20 @@ from src.prediction import Predictor
 
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT / "src/web"
-st.set_page_config(page_title="Latih Huruf · EMNIST", page_icon="✍️", layout="wide")
+st.set_page_config(page_title="Desa Aksara · Latih Huruf", page_icon="✍️", layout="wide")
+
+
+def asset(name):
+    return base64.b64encode((WEB/name).read_bytes()).decode("ascii")
+
+
 st.html("""<style>
+@font-face{font-family:Desa;src:url(data:font/ttf;base64,FONTDATA) format("truetype");font-weight:400 700;font-display:swap}
 [data-testid="stHeader"],[data-testid="stToolbar"],#MainMenu,footer {display:none}
 .stMainBlockContainer {padding:0!important;max-width:none!important}
-.stApp {background:#f7f7f2}
+.stApp {background:#582a1d}
 [data-testid="stElementContainer"]:has(.stHtml){display:none}
-</style>""")
+</style>""".replace("FONTDATA", asset("pixel.ttf")))
 
 
 @st.cache_resource
@@ -63,7 +70,7 @@ if not all((ROOT/"models"/f"{name}.pt").is_file() for name in ("CNN","ResNet18")
 predictor()
 studio = st.components.v2.component("latih_huruf",
     html=(WEB/"index.html").read_text(encoding="utf8"),
-    css=(WEB/"style.css").read_text(encoding="utf8"),
-    js=(WEB/"studio.js").read_text(encoding="utf8"))
+    css=(WEB/"style.css").read_text(encoding="utf8").replace("PANORAMA", asset("desa.webp")),
+    js=(WEB/"studio.js").read_text(encoding="utf8").replace("// VILLAGE", (WEB/"village.js").read_text(encoding="utf8")))
 studio(key="studio", data={"answer":st.session_state.get("answer"),"evaluation":evaluation()},
        on_request_change=analyze)

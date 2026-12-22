@@ -2,6 +2,8 @@ export default function({parentElement, data, setTriggerValue}) {
  const $ = s => parentElement.querySelector(s), all = s => [...parentElement.querySelectorAll(s)];
  const root = $('#app');
  if(root.receive){ root.receive(data.answer); return; }
+ // VILLAGE
+ const scene=village(root);
  const icons={
   logo:'M3 18 Q9 8 11 5 Q13 1 14 7 L16 19 M6 14 L20 10 M18 19 L22 16',
   pen:'M4 16 16 4 Q18 2 20 4 Q22 6 20 8 L8 20 3 21Z M14 6 18 10',
@@ -27,13 +29,14 @@ export default function({parentElement, data, setTriggerValue}) {
  let uploaded=null;
  let mode='studio', selected='', undo=[], id='', pending=false, pen=false, dirty=false, source='draw';
  let score=0,round=0,targets=[],judged=false;
+ scene(mode,'',0);
  const canvas=$('canvas'), ctx=canvas.getContext('2d',{willReadFrequently:true}), buttons=all('.samples button');
  const fmt=x=>x>0&&x<.00005?'&lt;0,01%':x<1&&x>.99995?'&gt;99,99%':(x*100).toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';
  function modal(title,body){
   $('#modalTitle').textContent=title; $('#content').innerHTML=body;$('dialog').showModal()
  }
  $('#close').onclick=()=>$('dialog').close();
- $('#help').onclick=()=>modal('Cara menggunakan','<p>1. Tulis satu huruf besar atau kecil. Goresan pertama akan menggantikan contoh. Gunakan panah untuk membatalkan goresan terakhir.</p><p>2. Atau unggah PNG, JPG, atau WebP berisi satu huruf pada latar polos. Pilih Analisis huruf.</p><p>3. Bandingkan tiga skor softmax tertinggi. Klik peta warna untuk melihat Grad-CAM. Skor tinggi tetap bisa salah.</p><p>Kuis memakai ResNet-18 untuk menilai lima huruf. Evaluasi menampilkan hasil uji EMNIST, terpisah dari tulisanmu.</p>');
+ $('#help').onclick=()=>modal('Cara menggunakan','<p>1. Tulis satu huruf besar atau kecil. Goresan pertama akan menggantikan contoh. Gunakan panah untuk membatalkan goresan terakhir.</p><p>2. Atau unggah PNG, JPG, atau WebP berisi satu huruf pada latar polos. Pilih Analisis huruf.</p><p>3. Bandingkan tiga skor softmax tertinggi. Klik peta warna untuk melihat Grad-CAM. Skor tinggi tetap bisa salah.</p><p>Kuis memakai ResNet-18 untuk menilai lima huruf. Setiap jawaban benar memberi satu bintang. Gunakan tombol jeda untuk menghentikan animasi desa. Evaluasi menampilkan hasil uji EMNIST, terpisah dari tulisanmu.</p>');
  const gradText='<p>Grad-CAM memakai gradien skor kelas terhadap fitur model. Kuning menandai area dengan dukungan positif terbesar untuk pilihan model, biru tua menandai dukungan rendah.</p><p>Setiap peta dinormalisasi sendiri. Bandingkan letak area yang disorot, bukan intensitas antarmodel. Goresan putih menunjukkan masukan 28 × 28.</p>';
  $('#explain').onclick=()=>modal('Membaca Grad-CAM',gradText);
  function cards(models){
@@ -47,8 +50,9 @@ export default function({parentElement, data, setTriggerValue}) {
  }
  function controls(){
   $('#hint').hidden=dirty;$('#undo').disabled=!undo.length||judged;$('#clear').disabled=!dirty||judged;
+  $('#predict').classList.toggle('next',judged);
   $('#predict').disabled=(!dirty||pending)&&!judged;
-  $('#predict').innerHTML=(pending?'Menganalisis…':judged?(round===4?'Ulangi kuis':'Huruf berikutnya'):mode==='quiz'?'Periksa jawaban':'Analisis huruf')+' '+icon('arrow');
+  $('#predict').innerHTML=(pending?'Menganalisis…':judged?(round===4?'Ulangi kuis':'Misi berikutnya'):mode==='quiz'?'Periksa jawaban':'Analisis huruf')+' '+icon('arrow');
   buttons.forEach(b=>b.classList.toggle('selected',b.textContent===selected));
   for(const key of ['draw','upload']) $('#'+key).classList.toggle('selected',key===source)
  }
@@ -65,7 +69,7 @@ export default function({parentElement, data, setTriggerValue}) {
   canvas.width=w;ctx.putImageData(old,Math.round((w-old.width)/2),0);undo=[];controls()
  }
  function toolbox(){
-  ctx.lineWidth=43;ctx.strokeStyle='#19243a';ctx.lineCap='round';ctx.lineJoin='round'
+  ctx.lineWidth=43;ctx.strokeStyle='#411f15';ctx.lineCap='round';ctx.lineJoin='round'
  }
  function sample(l){
   clear();selected=l;dirty=true;ctx.save();ctx.translate((canvas.width-600)/2,0);toolbox();
@@ -124,6 +128,7 @@ export default function({parentElement, data, setTriggerValue}) {
  };
  function quizBar(letter){
   const good=letter===targets[round];
+  scene(mode,targets[round],score,good);
   $('#quizbar').innerHTML='<span>Soal '+(round+1)+'/5 · Tulis huruf</span><b>'+targets[round]+'</b><span>'+(letter?(good?'Benar!':'ResNet-18 membaca '+letter+'.'):'Dinilai oleh ResNet-18')+' &nbsp; · &nbsp; Skor '+score+'/5</span><button>Mulai ulang</button>';
   $('#quizbar button').onclick=startQuiz
  }
@@ -154,8 +159,9 @@ export default function({parentElement, data, setTriggerValue}) {
   all('nav button').forEach(k=>k.classList.toggle('selected',k===b));
   $('#stats').hidden=mode!=='stats';$('#workspace').hidden=mode==='stats';$('#quizbar').hidden=mode!=='quiz';
   $('.samples').hidden=$('#upload').hidden=mode==='quiz';
-  $('#title').innerHTML={studio:'Kenali <em>hurufmu.</em>',quiz:'Kuis <em>lima huruf.</em>',stats:'Evaluasi <em>model.</em>'}[mode];
+
   $('#subtitle').textContent={studio:'Tulis satu huruf A–Z dan bandingkan cara dua model membacanya.',quiz:'Tulis huruf yang diminta, lalu periksa hasilnya.',stats:'Bandingkan performa kedua model pada data uji resmi.'}[mode];
+  scene(mode,'',0);
   if(mode==='stats')return stats();
   resize();if(mode==='quiz')startQuiz();else sample('A')
  });

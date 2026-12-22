@@ -66,6 +66,12 @@ Enam pengujian mencakup struktur repo, sintaks notebook, gambar kosong, polarita
 
 ## Panduan demo
 
+**Desa Aksara** memakai panorama desa musim gugur, karakter petani dan kucing, serta daun dan kunang-kunang bergerak. Tombol jeda di samping Panduan menghentikan animasi. Jika perangkat meminta pengurangan gerak, animasi dimulai dalam keadaan dijeda. Setiap jawaban benar di Kuis menghasilkan satu bintang dari lima. Elemen dekorasi berada di luar kanvas yang dikirim ke model.
+
+![Panorama Desa Aksara](src/web/desa.webp)
+
+Font Pixelify Sans disertakan bersama [lisensi SIL Open Font License](src/web/OFL.txt).
+
 | Mode | Langkah | Yang diamati |
 | --- | --- | --- |
 | **Eksplorasi** | Pilih contoh A, B, G, M, R, atau S. Gambar huruf sendiri lalu tekan **Analisis huruf**. | Huruf pilihan CNN dan ResNet-18, tiga skor softmax teratas, serta kesepakatan kedua model. |
