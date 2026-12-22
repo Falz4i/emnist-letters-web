@@ -22,6 +22,7 @@ function village(root) {
  const badges=[
   '....xxxxx.../...xyyyyyx../..xywwwwwyx./.xywwwwrrwyx/.xywwwrrwwyx/.xywwxrwwwyx/.xywudwwwwyx/.xyudwwwwwyx/..xywwwwwyx./...xyyyyyx../....xxxxx...',
   '..xxxxxxxx../.xxaayyyaxx./.xayywwyyax./.xywwwwwyax./.xwwwlwllwx./.xwllwllwwx./.xwwllwwwwx./.xywwwwwwax./.xayyyyyyax./..xxxxxxxx..',
+  '.....x..xx../.....x.xllx./..xxxaxxxx../.xrrrarrrax./xrwwrrrrrrax/xrwrrrrrrrax/xrrrrrrrrrax/.xrrrrrrrax./..xraaarax../...xx..xx...',
   '.xrrx..xrrx./.xrrxxxxrrx./..xrrrrrrx../...xrrrrx.../..xxxyyxxx../.xyaayyyayx./.xaywwwwyax./.xaywywwyax./.xayyyyyyax./..xaaaaaax../...xxxxxx...'
  ];
  root.querySelectorAll('nav button').forEach((button,i)=>button.insertAdjacentHTML('afterbegin',sprite(art(badges[i]))));
@@ -44,7 +45,7 @@ function village(root) {
  pause.onclick=()=>motion(!root.classList.contains('still'));
  return (mode,target,score,good)=>{
    root.dataset.mode=mode;
-   find('#title').textContent=mode==='quiz'?'Misi Huruf '+target:mode==='stats'?'Evaluasi Model':'Desa Aksara';
+   find('#title').textContent=mode==='quiz'?'Misi Huruf '+target:mode==='stats'?'Evaluasi Model':mode==='words'?'Misi Kata':'Desa Aksara';
    find('.stars').hidden=mode!=='quiz';
    find('.stars').setAttribute('aria-label',score+' dari 5 bintang');
    find('.stars').querySelectorAll('svg').forEach((s,i)=>s.classList.toggle('lit',i<score));

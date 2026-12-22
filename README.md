@@ -77,6 +77,7 @@ Font Pixelify Sans disertakan bersama [lisensi SIL Open Font License](src/web/OF
 | **Eksplorasi** | Pilih contoh A, B, G, M, R, atau S. Gambar huruf sendiri lalu tekan **Analisis huruf**. | Huruf pilihan CNN dan ResNet-18, tiga skor softmax teratas, serta kesepakatan kedua model. |
 | **Unggah** | Pilih satu gambar PNG, JPEG, atau WebP hingga 10 MB. Gunakan latar polos dan goresan kontras. | Hasil analisis muncul otomatis. Klik **Gambar** untuk kembali ke kanvas. |
 | **Grad-CAM** | Klik peta warna di kartu masing-masing model. | Peta berukuran lebih besar, kelas yang dijelaskan, dan lapisan yang digunakan. |
+| **Misi Kata** | Pilih kata dengan panah, isi satu huruf per kotak, lalu tekan **Periksa kata**. | Bandingkan rangkaian prediksi dan jumlah huruf yang cocok per model. Klik huruf hasil untuk melihat kedua peta Grad-CAM. |
 | **Kuis** | Tulis lima huruf acak satu per satu dan tekan **Periksa jawaban**. | Skor bertambah ketika prediksi ResNet-18 sesuai dengan huruf yang diminta. |
 | **Evaluasi** | Pilih huruf asli, misalnya I, lalu bandingkan kedua model. | Jumlah prediksi benar dari 800 gambar dan tiga kesalahan paling umum pada data uji. |
 
@@ -299,6 +300,7 @@ emnist-letters-web/
 ## Keterbatasan dan pengembangan
 
 - Hasil berasal dari satu seed pada EMNIST Letters. Pengujian terpisah dengan tulisan pengguna dan foto ponsel diperlukan untuk mengukur performa aplikasi di luar dataset.
+- Misi Kata memakai model huruf yang sama tanpa pelatihan ulang. Target hanya dipakai untuk mencocokkan prediksi per posisi di browser. Tulisan sambung dalam satu kotak tidak didukung. Skor latihan terpisah dari evaluasi EMNIST.
 - Kuis menggunakan pengenal huruf. Skornya tidak mengukur kerapian, arah goresan, atau keterampilan menulis.
 - Evaluasi lanjutan dapat membandingkan ukuran goresan, mengukur latensi CPU, dan memeriksa khusus pasangan I/L dan G/Q. Gunakan data validasi untuk memilih perubahan agar data uji tetap menjadi evaluasi akhir.
 

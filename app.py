@@ -8,6 +8,7 @@ import torch
 from PIL import Image
 
 from src.prediction import Predictor
+from src.words import predict_letters
 
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT / "src/web"
@@ -56,8 +57,11 @@ def analyze():
         return
     reply = {"id":req["id"]}
     try:
-        blob = base64.b64decode(req["image"], validate=True)
-        reply["models"] = predictor().predict(blob)
+        if "images" in req:
+            reply["letters"] = predict_letters(predictor(), req["images"])
+        else:
+            blob = base64.b64decode(req["image"], validate=True)
+            reply["models"] = predictor().predict(blob)
     except (ValueError, OSError, Image.DecompressionBombError) as exc:
         reply["error"] = str(exc) if isinstance(exc,ValueError) else "Gambar tidak terbaca."
     st.session_state.answer = reply
@@ -71,6 +75,8 @@ predictor()
 studio = st.components.v2.component("latih_huruf",
     html=(WEB/"index.html").read_text(encoding="utf8"),
     css=(WEB/"style.css").read_text(encoding="utf8").replace("PANORAMA", asset("desa.webp")),
-    js=(WEB/"studio.js").read_text(encoding="utf8").replace("// VILLAGE", (WEB/"village.js").read_text(encoding="utf8")))
+    js=(WEB/"studio.js").read_text(encoding="utf8")
+        .replace("// WORDS", (WEB/"words.js").read_text(encoding="utf8"))
+        .replace("// VILLAGE", (WEB/"village.js").read_text(encoding="utf8")))
 studio(key="studio", data={"answer":st.session_state.get("answer"),"evaluation":evaluation()},
        on_request_change=analyze)

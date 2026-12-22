@@ -1,7 +1,7 @@
 <div id="app" lang="id">
 <header><div class="wrap row">
 <div class="brand"><span data-icon="logo"></span>Latih Huruf</div>
-<nav><button data-tab="studio" class="selected">Eksplorasi</button><button data-tab="quiz">Kuis</button><button data-tab="stats">Evaluasi</button></nav>
+<nav><button data-tab="studio" class="selected">Eksplorasi</button><button data-tab="quiz">Kuis</button><button data-tab="words">Misi Kata</button><button data-tab="stats">Evaluasi</button></nav>
 <div class="tools"><button id="motion" aria-label="Jeda animasi">Ⅱ</button><button id="help"><span data-icon="help"></span>Panduan</button></div>
 </div></header>
 <div class="land">
@@ -13,6 +13,18 @@
 </div>
 <main class="wrap">
 <p id="subtitle">Tulis satu huruf A–Z dan bandingkan cara dua model membacanya.</p>
+<section id="words" class="panel" hidden>
+ <div class="mission-head">
+  <button id="previousWord" aria-label="Kata sebelumnya">←</button>
+  <div><small id="wordNumber"></small><h2 id="targetWord"></h2></div>
+  <button id="nextWord" aria-label="Kata berikutnya">→</button>
+ </div>
+ <p>Tulis satu huruf di setiap kotak sesuai urutan.</p>
+ <div id="tiles"></div>
+ <div class="mission-actions"><button id="resetWord">Ulangi</button><button class="primary" id="checkWord">Periksa kata</button></div>
+ <p id="wordStatus" role="status"></p>
+ <div id="readings"></div>
+</section>
 <div id="workspace">
 <div id="quizbar" hidden></div>
 <div class="columns">

@@ -30,14 +30,15 @@ export default function({parentElement, data, setTriggerValue}) {
  let mode='studio', selected='', undo=[], id='', pending=false, pen=false, dirty=false, source='draw';
  let score=0,round=0,targets=[],judged=false;
  scene(mode,'',0);
- const canvas=$('canvas'), ctx=canvas.getContext('2d',{willReadFrequently:true}), buttons=all('.samples button');
+ const canvas=$('.board canvas'), ctx=canvas.getContext('2d',{willReadFrequently:true}), buttons=all('.samples button');
  const fmt=x=>x>0&&x<.00005?'&lt;0,01%':x<1&&x>.99995?'&gt;99,99%':(x*100).toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';
  function modal(title,body){
   $('#modalTitle').textContent=title; $('#content').innerHTML=body;$('dialog').showModal()
  }
  $('#close').onclick=()=>$('dialog').close();
- $('#help').onclick=()=>modal('Cara menggunakan','<p>1. Tulis satu huruf besar atau kecil. Goresan pertama akan menggantikan contoh. Gunakan panah untuk membatalkan goresan terakhir.</p><p>2. Atau unggah PNG, JPG, atau WebP berisi satu huruf pada latar polos. Pilih Analisis huruf.</p><p>3. Bandingkan tiga skor softmax tertinggi. Klik peta warna untuk melihat Grad-CAM. Skor tinggi tetap bisa salah.</p><p>Kuis memakai ResNet-18 untuk menilai lima huruf. Setiap jawaban benar memberi satu bintang. Gunakan tombol jeda untuk menghentikan animasi desa. Evaluasi menampilkan hasil uji EMNIST, terpisah dari tulisanmu.</p>');
+ $('#help').onclick=()=>modal('Cara menggunakan','<p>1. Tulis satu huruf besar atau kecil. Goresan pertama akan menggantikan contoh. Gunakan panah untuk membatalkan goresan terakhir.</p><p>2. Atau unggah PNG, JPG, atau WebP berisi satu huruf pada latar polos. Pilih Analisis huruf.</p><p>3. Bandingkan tiga skor softmax tertinggi. Klik peta warna untuk melihat Grad-CAM. Skor tinggi tetap bisa salah.</p><p>Misi Kata memakai satu kotak per huruf. Tekan Periksa kata lalu pilih huruf pada hasil untuk membandingkan Grad-CAM. Panah mengganti kata dan mengosongkan kotak.</p><p>Kuis memakai ResNet-18 untuk menilai lima huruf. Setiap jawaban benar memberi satu bintang. Gunakan tombol jeda untuk menghentikan animasi desa. Evaluasi menampilkan hasil uji EMNIST, terpisah dari tulisanmu.</p>');
  const gradText='<p>Grad-CAM memakai gradien skor kelas terhadap fitur model. Kuning menandai area dengan dukungan positif terbesar untuk pilihan model, biru tua menandai dukungan rendah.</p><p>Setiap peta dinormalisasi sendiri. Bandingkan letak area yang disorot, bukan intensitas antarmodel. Goresan putih menunjukkan masukan 28 × 28.</p>';
+ // WORDS
  $('#explain').onclick=()=>modal('Membaca Grad-CAM',gradText);
  function cards(models){
   $('#cards').innerHTML=['CNN','ResNet-18'].map((name,i)=>{
@@ -86,6 +87,7 @@ export default function({parentElement, data, setTriggerValue}) {
   setTimeout(()=>{if(id===sent&&pending){resetResult();$('#agreement').textContent='Coba analisis lagi.'}},30000)
  }
  root.receive=reply=>{
+  if(mode==='words')return mission.receive(reply);
   if(!reply||reply.id!==id||!pending)return;
   pending=false;
   if(reply.error){resetResult();modal('Periksa gambar','<p id="err"></p>');$('#err').textContent=reply.error;return}
@@ -155,13 +157,15 @@ export default function({parentElement, data, setTriggerValue}) {
  }
  all('nav button').forEach(b=>b.onclick=()=>{
   if(mode===b.dataset.tab)return;
+  if(mode==='words')mission.leave();
   mode=b.dataset.tab;judged=false;id='';pending=false;
   all('nav button').forEach(k=>k.classList.toggle('selected',k===b));
-  $('#stats').hidden=mode!=='stats';$('#workspace').hidden=mode==='stats';$('#quizbar').hidden=mode!=='quiz';
+  $('#stats').hidden=mode!=='stats';$('#words').hidden=mode!=='words';$('#workspace').hidden=mode==='stats'||mode==='words';$('#quizbar').hidden=mode!=='quiz';
   $('.samples').hidden=$('#upload').hidden=mode==='quiz';
 
-  $('#subtitle').textContent={studio:'Tulis satu huruf A–Z dan bandingkan cara dua model membacanya.',quiz:'Tulis huruf yang diminta, lalu periksa hasilnya.',stats:'Bandingkan performa kedua model pada data uji resmi.'}[mode];
+  $('#subtitle').textContent={studio:'Tulis satu huruf A–Z dan bandingkan cara dua model membacanya.',quiz:'Tulis huruf yang diminta, lalu periksa hasilnya.',words:'Latih satu kata dengan menulis huruf per kotak.',stats:'Bandingkan performa kedua model pada data uji resmi.'}[mode];
   scene(mode,'',0);
+  if(mode==='words')return mission.enter();
   if(mode==='stats')return stats();
   resize();if(mode==='quiz')startQuiz();else sample('A')
  });

@@ -5,6 +5,7 @@ from io import BytesIO
 import torch
 from PIL import Image, ImageDraw, ImageOps
 
+from src.words import predict_letters
 from src.gradcam import explain
 from src.prediction import Predictor, ROOT
 from src.preprocessing import prepare
@@ -53,6 +54,21 @@ class IntegrationTests(unittest.TestCase):
             self.assertGreaterEqual(cam.min().item(),0)
             self.assertAlmostEqual(cam.max().item(),1.0)
             self.assertTrue(all(p.grad is None for p in net.parameters()))
+
+    def test_word_boxes(self):
+        a = base64.b64encode(encode(glyph())).decode()
+        blank = base64.b64encode(encode(Image.new("L", (256,256), 255))).decode()
+        results = predict_letters(self.predictor, [a, a, a])
+        self.assertEqual(len(results), 3)
+        for pair in results:
+            self.assertEqual([m["top"][0][0] for m in pair], ["A", "A"])
+            self.assertTrue(all(m["heat"] for m in pair))
+        for bad in (blank, "%%%"):
+            with self.assertRaisesRegex(ValueError, "Kotak 2"):
+                predict_letters(self.predictor, [a, bad, a])
+        for bad in (None, [a]*2, [a]*6):
+            with self.assertRaises(ValueError):
+                predict_letters(self.predictor, bad)
 
     def test_predictions(self):
         results = self.predictor.predict(encode(glyph()))
