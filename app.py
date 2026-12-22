@@ -7,6 +7,7 @@ import streamlit as st
 import torch
 from PIL import Image
 
+from src.gallery import gallery_input, samples
 from src.prediction import Predictor
 from src.words import predict_letters
 
@@ -57,7 +58,13 @@ def analyze():
         return
     reply = {"id":req["id"]}
     try:
-        if "images" in req:
+        if "gallery" in req:
+            letter = req["gallery"]
+            x = gallery_input(letter, req.get("index"))
+            if req.get("load"):
+                reply["samples"] = samples(letter)
+            reply["models"] = predictor().predict_tensor(x)
+        elif "images" in req:
             reply["letters"] = predict_letters(predictor(), req["images"])
         else:
             blob = base64.b64decode(req["image"], validate=True)
@@ -76,6 +83,7 @@ studio = st.components.v2.component("latih_huruf",
     html=(WEB/"index.html").read_text(encoding="utf8"),
     css=(WEB/"style.css").read_text(encoding="utf8").replace("PANORAMA", asset("desa.webp")),
     js=(WEB/"studio.js").read_text(encoding="utf8")
+        .replace("// GALLERY", (WEB/"gallery.js").read_text(encoding="utf8"))
         .replace("// WORDS", (WEB/"words.js").read_text(encoding="utf8"))
         .replace("// VILLAGE", (WEB/"village.js").read_text(encoding="utf8")))
 studio(key="studio", data={"answer":st.session_state.get("answer"),"evaluation":evaluation()},

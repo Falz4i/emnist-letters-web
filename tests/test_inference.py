@@ -5,6 +5,7 @@ from io import BytesIO
 import torch
 from PIL import Image, ImageDraw, ImageOps
 
+from src.gallery import gallery_input, samples
 from src.words import predict_letters
 from src.gradcam import explain
 from src.prediction import Predictor, ROOT
@@ -26,6 +27,17 @@ def glyph():
 
 
 class InputTests(unittest.TestCase):
+    def test_gallery(self):
+        for letter in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":
+            self.assertEqual(len(samples(letter)), 100)
+            for sample in samples(letter):
+                with Image.open(BytesIO(base64.b64decode(sample, validate=True))) as image:
+                    self.assertEqual((image.mode, image.size), ("L", (28, 28)))
+                    image.verify()
+        for letter, index in [("../", 1), ("AA", 0), ("A", -1), ("B", 100), ("Z", True)]:
+            with self.assertRaises(ValueError):
+                gallery_input(letter, index)
+
     def test_blank(self):
         with self.assertRaises(ValueError):
             prepare(encode(Image.new("L", (100,100),255)))
@@ -69,6 +81,16 @@ class IntegrationTests(unittest.TestCase):
         for bad in (None, [a]*2, [a]*6):
             with self.assertRaises(ValueError):
                 predict_letters(self.predictor, bad)
+
+    def test_gallery_prediction(self):
+        x = gallery_input("Z", 99)
+        image = Image.open(BytesIO(base64.b64decode(samples("Z")[99])))
+        self.assertEqual((x*255).byte().numpy().tobytes(), image.tobytes())
+        models = self.predictor.predict_tensor(x)
+        self.assertEqual([m["model"] for m in models], ["CNN", "ResNet18"])
+        for m in models:
+            self.assertEqual(len(m["top"]), 3)
+            self.assertTrue(m["heat"])
 
     def test_predictions(self):
         results = self.predictor.predict(encode(glyph()))

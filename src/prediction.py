@@ -24,7 +24,9 @@ class Predictor:
             self.models[name] = net.eval().requires_grad_(False)
 
     def predict(self, blob):
-        x = prepare(blob)
+        return self.predict_tensor(prepare(blob))
+
+    def predict_tensor(self, x):
         answers = []
         for name, net in self.models.items():
             logits, cam = explain(net, x, name)

@@ -36,8 +36,9 @@ export default function({parentElement, data, setTriggerValue}) {
   $('#modalTitle').textContent=title; $('#content').innerHTML=body;$('dialog').showModal()
  }
  $('#close').onclick=()=>$('dialog').close();
- $('#help').onclick=()=>modal('Cara menggunakan','<p>1. Tulis satu huruf besar atau kecil. Goresan pertama akan menggantikan contoh. Gunakan panah untuk membatalkan goresan terakhir.</p><p>2. Atau unggah PNG, JPG, atau WebP berisi satu huruf pada latar polos. Pilih Analisis huruf.</p><p>3. Bandingkan tiga skor softmax tertinggi. Klik peta warna untuk melihat Grad-CAM. Skor tinggi tetap bisa salah.</p><p>Misi Kata memakai satu kotak per huruf. Tekan Periksa kata lalu pilih huruf pada hasil untuk membandingkan Grad-CAM. Panah mengganti kata dan mengosongkan kotak.</p><p>Kuis memakai ResNet-18 untuk menilai lima huruf. Setiap jawaban benar memberi satu bintang. Gunakan tombol jeda untuk menghentikan animasi desa. Evaluasi menampilkan hasil uji EMNIST, terpisah dari tulisanmu.</p>');
+ $('#help').onclick=()=>modal('Cara menggunakan','<p>1. Tulis satu huruf besar atau kecil. Goresan pertama akan menggantikan contoh. Gunakan panah untuk membatalkan goresan terakhir.</p><p>2. Atau unggah PNG, JPG, atau WebP berisi satu huruf pada latar polos. Pilih Analisis huruf.</p><p>3. Bandingkan tiga skor softmax tertinggi. Klik peta warna untuk melihat Grad-CAM. Skor tinggi tetap bisa salah.</p><p>Di Galeri, pilih huruf A–Z dan klik contoh untuk melihat prediksi kedua model dan Grad-CAM. Acak gambar memilih contoh lain dari huruf yang sama.</p><p>Misi Kata memakai satu kotak per huruf. Tekan Periksa kata lalu pilih huruf pada hasil untuk membandingkan Grad-CAM. Panah mengganti kata dan mengosongkan kotak.</p><p>Kuis memakai ResNet-18 untuk menilai lima huruf. Setiap jawaban benar memberi satu bintang. Gunakan tombol jeda untuk menghentikan animasi desa. Evaluasi menampilkan hasil uji EMNIST, terpisah dari tulisanmu.</p>');
  const gradText='<p>Grad-CAM memakai gradien skor kelas terhadap fitur model. Kuning menandai area dengan dukungan positif terbesar untuk pilihan model, biru tua menandai dukungan rendah.</p><p>Setiap peta dinormalisasi sendiri. Bandingkan letak area yang disorot, bukan intensitas antarmodel. Goresan putih menunjukkan masukan 28 × 28.</p>';
+ // GALLERY
  // WORDS
  $('#explain').onclick=()=>modal('Membaca Grad-CAM',gradText);
  function cards(models){
@@ -87,6 +88,7 @@ export default function({parentElement, data, setTriggerValue}) {
   setTimeout(()=>{if(id===sent&&pending){resetResult();$('#agreement').textContent='Coba analisis lagi.'}},30000)
  }
  root.receive=reply=>{
+  if(mode==='gallery')return gallery.receive(reply);
   if(mode==='words')return mission.receive(reply);
   if(!reply||reply.id!==id||!pending)return;
   pending=false;
@@ -149,7 +151,7 @@ export default function({parentElement, data, setTriggerValue}) {
   $('#stats').innerHTML='<div class="panel"><h2>Hasil uji EMNIST Letters</h2><p>20.800 gambar uji · 800 per huruf · bobot terbaik dari epoch 10</p><table><thead><tr><th>Model</th><th>Akurasi</th><th>Presisi makro</th><th>Recall makro</th><th>F1 makro</th><th>Parameter</th></tr></thead><tbody>'+
     rows.map(r=>'<tr><td>'+(r.model==='CNN'?'CNN':'ResNet-18')+'</td>'+['accuracy','precision_macro','recall_macro','f1_macro'].map(k=>'<td>'+fmt(Number(r[k]))+'</td>').join('')+'<td>'+Number(r.parameters).toLocaleString('id-ID')+'</td></tr>').join('')+
     '</tbody></table><p>ResNet-18 mengenali 115 gambar lebih banyak dengan benar. CNN memakai sekitar 1/91 jumlah parameter ResNet-18.</p></div><div class="panel"><div class="row"><h2>Kesalahan per huruf</h2><label>Huruf asli &nbsp;<select>'+[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(l=>'<option>'+l+'</option>').join('')+'</select></label></div><div id="comparison"></div></div>';
-  const select=$('select');select.value='I';
+  const select=$('#stats select');select.value='I';
   select.onchange=()=>{$('#comparison').innerHTML=rows.map(r=>{
    const i=select.selectedIndex, counts=r.matrix[i], order=counts.map((v,k)=>[v,k]).filter(([v,k])=>k!==i&&v).sort((a,b)=>b[0]-a[0]);
    return '<p><b>'+(r.model==='CNN'?'CNN':'ResNet-18')+'</b> · '+counts[i]+' benar dari 800. Kesalahan terbanyak '+order.slice(0,3).map(([v,k])=>String.fromCharCode(k+65)+' ('+v+')').join(', ')+'.</p>'
@@ -157,18 +159,21 @@ export default function({parentElement, data, setTriggerValue}) {
  }
  all('nav button').forEach(b=>b.onclick=()=>{
   if(mode===b.dataset.tab)return;
+  if(mode==='gallery')gallery.leave();
   if(mode==='words')mission.leave();
   mode=b.dataset.tab;judged=false;id='';pending=false;
   all('nav button').forEach(k=>k.classList.toggle('selected',k===b));
   $('#stats').hidden=mode!=='stats';$('#words').hidden=mode!=='words';$('#workspace').hidden=mode==='stats'||mode==='words';$('#quizbar').hidden=mode!=='quiz';
+  $('#gallery').hidden=mode!=='gallery';$('.paper').hidden=mode==='gallery';
   $('.samples').hidden=$('#upload').hidden=mode==='quiz';
 
-  $('#subtitle').textContent={studio:'Tulis satu huruf A–Z dan bandingkan cara dua model membacanya.',quiz:'Tulis huruf yang diminta, lalu periksa hasilnya.',words:'Latih satu kata dengan menulis huruf per kotak.',stats:'Bandingkan performa kedua model pada data uji resmi.'}[mode];
+  $('#subtitle').textContent={studio:'Tulis satu huruf A–Z dan bandingkan cara dua model membacanya.',quiz:'Tulis huruf yang diminta, lalu periksa hasilnya.',words:'Latih satu kata dengan menulis huruf per kotak.',gallery:'Pilih huruf dan gambar untuk membandingkan kedua model.',stats:'Bandingkan performa kedua model pada data uji resmi.'}[mode];
   scene(mode,'',0);
+  if(mode==='gallery')return gallery.enter();
   if(mode==='words')return mission.enter();
   if(mode==='stats')return stats();
   resize();if(mode==='quiz')startQuiz();else sample('A')
  });
  new ResizeObserver(resize).observe(canvas);
- requestAnimationFrame(()=>{resize();sample('A')})
+ requestAnimationFrame(()=>{if(mode==='studio'){resize();sample('A')}})
 }

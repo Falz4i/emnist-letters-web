@@ -147,3 +147,21 @@ nav button{padding:9px 11px}.tabs,.tools,nav{gap:6px}.tools button,.tabs button{
  .word-reading button{min-width:0;flex:1;padding:6px 1px;font-size:16px}
  .mission-actions button{font-size:17px;padding:7px}
 }
+
+/* Galeri Dataset */
+#gallery{margin:0;min-width:0;display:grid;align-content:center;gap:12px}
+#gallery label{font:700 20px var(--pixel)}
+#gallery small{color:var(--sub)}
+.sheet-focus{display:flex;align-items:center;gap:16px;min-height:112px}
+#largeSample,#sheetGrid img{image-rendering:pixelated;aspect-ratio:1;border-radius:4px;display:block}
+#largeSample{width:112px;box-shadow:0 0 0 3px #824324}
+#sheetGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+#sheetGrid button{display:grid;grid-template-columns:1fr;gap:3px;padding:4px;font-size:16px;line-height:1.1}
+#sheetGrid img{width:100%;min-width:0}
+#sheetGrid [aria-pressed=true]{background:#bcd577;border-color:#3f561c;box-shadow:0 0 0 2px #59782a}
+#sheetInfo{font:700 19px var(--pixel);text-align:center;background:#fff5df;border:2px solid #ce9056;border-radius:7px;padding:6px}
+#gallery .row button{font-size:17px}
+@media(max-width:1190px){nav button{padding:8px;font-size:17px}nav svg{display:none}}
+@media(min-width:761px) and (max-width:950px){header .wrap{flex-wrap:wrap;padding-block:10px}nav{order:3;width:100%;margin-top:10px}nav button{flex:auto}}
+@media(max-width:760px){nav{gap:3px}nav button{font-size:clamp(12px,3.3vw,17px);padding:8px 1px}#gallery{padding:14px}#sheetGrid{gap:5px}#sheetGrid button{padding:2px}.sheet-focus{gap:10px;min-height:84px}#largeSample{width:84px}.sheet-focus span{font-size:13px}}
+@media(max-width:380px){header .wrap{padding-inline:7px}#gallery .row button{font-size:15px;padding:6px}#gallery label{font-size:16px}}

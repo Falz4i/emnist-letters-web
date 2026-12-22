@@ -81,6 +81,7 @@ Font Pixelify Sans disertakan bersama [lisensi SIL Open Font License](src/web/OF
 | **Grad-CAM** | Klik peta warna di kartu masing-masing model. | Peta berukuran lebih besar, kelas yang dijelaskan, dan lapisan yang digunakan. |
 | **Misi Kata** | Pilih kata dengan panah, isi satu huruf per kotak, lalu tekan **Periksa kata**. | Bandingkan rangkaian prediksi dan jumlah huruf yang cocok per model. Klik huruf hasil untuk melihat kedua peta Grad-CAM. |
 | **Kuis** | Tulis lima huruf acak satu per satu dan tekan **Periksa jawaban**. | Skor bertambah ketika prediksi ResNet-18 sesuai dengan huruf yang diminta. |
+| **Galeri Dataset** | Pilih huruf A–Z, lalu klik gambar atau tekan **Acak gambar**. Panah menelusuri 10 gambar per halaman. | Bandingkan label asli dengan tiga prediksi teratas dan Grad-CAM CNN serta ResNet-18. |
 | **Evaluasi** | Pilih huruf asli, misalnya I, lalu bandingkan kedua model. | Jumlah prediksi benar dari 800 gambar dan tiga kesalahan paling umum pada data uji. |
 
 **Skenario demo singkat.** Mulai dari A, buka dua peta Grad-CAM, lalu gambar I dan L dengan gaya tulisan yang mirip. Jika hasilnya berbeda, lihat skor kedua dan ketiga. Buka **Evaluasi** untuk memeriksa seberapa sering kedua huruf tertukar pada data uji. Skor kuis mengikuti keputusan model sehingga tulisan yang terbaca oleh manusia tetap dapat dinilai salah.
@@ -116,6 +117,12 @@ Kuning menandai dukungan positif paling kuat dalam satu peta. Biru tua menunjukk
 | **Total** | **5.600** | **145.600** | **26 kelas seimbang** |
 
 Validasi mengambil 10% dari 124.800 gambar latih resmi secara terstratifikasi dengan seed 217. Kedua model memakai pembagian yang sama tanpa augmentasi. [Distribusi per kelas](results/metrics/distribusi.csv).
+
+### Galeri Dataset
+
+Menu **Galeri** memuat 100 contoh per huruf dari bagian latih resmi EMNIST Letters. Sebanyak 2.600 PNG dipilih tanpa pengulangan menggunakan NumPy `default_rng(217)` secara berurutan dari A sampai Z. Aplikasi memuat satu huruf setiap kali dari [aset galeri](assets/gallery). Setiap PNG menyimpan indeks asli pada metadata `Source`.
+
+Gambar sudah tegak dan berukuran 28 × 28 piksel. Model menerima nilai piksel dibagi 255, sama seperti pada notebook. Hasil di galeri digunakan untuk demonstrasi. Angka pada menu Evaluasi tetap berasal dari 20.800 gambar uji resmi.
 
 ### Praproses
 

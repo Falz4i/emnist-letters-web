@@ -1,7 +1,7 @@
 <div id="app" lang="id">
 <header><div class="wrap row">
 <div class="brand"><span data-icon="logo"></span>Latih Huruf</div>
-<nav><button data-tab="studio" class="selected">Eksplorasi</button><button data-tab="quiz">Kuis</button><button data-tab="words">Misi Kata</button><button data-tab="stats">Evaluasi</button></nav>
+<nav><button data-tab="studio" class="selected">Eksplorasi</button><button data-tab="quiz">Kuis</button><button data-tab="words">Misi Kata</button><button data-tab="gallery" aria-label="Galeri Dataset">Galeri</button><button data-tab="stats">Evaluasi</button></nav>
 <div class="tools"><button id="motion" aria-label="Jeda animasi">Ⅱ</button><button id="help"><span data-icon="help"></span>Panduan</button></div>
 </div></header>
 <div class="land">
@@ -28,6 +28,17 @@
 <div id="workspace">
 <div id="quizbar" hidden></div>
 <div class="columns">
+<section id="gallery" class="panel" hidden>
+ <div class="row"><label>Huruf <select id="letterFilter"></select></label><button id="shuffleSample">Acak gambar</button></div>
+ <div class="sheet-focus">
+  <img id="largeSample" hidden alt="">
+  <div><h2 id="sampleName"></h2><span>28 × 28 piksel · Abu-abu</span><br><small>EMNIST Letters · Data latih resmi</small></div>
+ </div>
+ <div id="sheetGrid"></div>
+ <div class="row"><button id="sheetPrev" aria-label="Sepuluh gambar sebelumnya">←</button><span id="sheetPage"></span><button id="sheetNext" aria-label="Sepuluh gambar berikutnya">→</button></div>
+ <div id="sheetInfo" role="status"></div>
+ <small>100 gambar per huruf · 2.600 gambar. Hasil galeri terpisah dari evaluasi data uji.</small>
+</section>
 <div class="paper">
 <div class="toolbar row">
 <div class="tabs"><button id="draw" class="selected"><span data-icon="pen"></span>Gambar</button><button id="upload"><span data-icon="upload"></span>Unggah</button></div>
