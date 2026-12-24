@@ -57,7 +57,7 @@ function createFarm(open){
   const keys=new Set(), vectors={w:[0,-1],s:[0,1],a:[-1,0],d:[1,0],
     arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0]};
   let x=824,y=520,cx=906,cy=526,trail=[],destination='',near='',best=0;
-  let frame=0,last=0;
+  let frame=0,last=0,side=1;
   function place(el,a,b){
     el.style.left=(100*a/1672)+'%';
     el.style.top=(100*b/941)+'%';
@@ -66,6 +66,7 @@ function createFarm(open){
     place(farmer,x,y);
     place(cat,cx,cy);
     party.classList.toggle('walking',moving);
+    party.classList.toggle('at-door',!moving && (y<420 || y>695));
     near='';
     for(const b of places){
       const name=b.dataset.place,[a,h]=doors[name];
@@ -83,11 +84,22 @@ function createFarm(open){
     goal.hidden=true;draw(false);
   }
   function follow(){
-    const dx=x-cx,dy=y-cy,dist=Math.hypot(dx,dy);
-    if(dist>75){
-      cx=x-75*dx/dist;cy=y-75*dy/dist;
-      if(Math.abs(dx)>4)cat.classList.toggle('left',dx<0);
+    const gap=map.clientWidth<=680?92:82;
+    const dx=cx-x,dy=cy-y,dist=Math.hypot(dx,dy);
+    if(dist>gap){
+      cx=x+gap*dx/dist;
+      cy=y+gap*dy/dist;
     }
+    // Step aside instead of hiding underneath the farmer on a reversal.
+    if(Math.abs(cx-x)<gap && Math.abs(cy-y)<gap){
+      const angle=Math.atan2(cy-y,cx-x);
+      const separation=gap-Math.hypot(cx-x,cy-y);
+      const offset=angle+side*separation/gap;
+      cx=x+Math.cos(offset)*gap;
+      cy=y+Math.sin(offset)*gap;
+    }
+    if(Math.abs(cx-x)>gap*.9)side=cx>x?1:-1;
+    cat.classList.toggle('left',cx>x);
   }
   function tick(now){
     frame=0;
@@ -150,7 +162,7 @@ function createFarm(open){
     if(e.repeat&&!keys.has(k))return;
     trail=[];destination='';goal.hidden=true;
     keys.add(k);
-    if(!frame)frame=requestAnimationFrame(tick);
+    if(!frame)tick(performance.now());
   };
   map.onkeyup=e=>keys.delete(e.key.toLowerCase());
   map.onfocusout=e=>{if(!map.contains(e.relatedTarget))stop()};
