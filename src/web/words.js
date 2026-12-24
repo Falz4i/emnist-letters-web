@@ -78,7 +78,7 @@ const mission = (() => {
   function explainLetter(pair, position) {
     const maps = pair.map((model,j) => {
       const [letter,score] = model.top[0];
-      return '<div>'+names[j]+' · '+letter+'<br>'+ (score*100).toFixed(1)+'%'+
+      return '<div>'+names[j]+' · <span class="glyph">'+letter+'</span><br>'+ (score*100).toFixed(1)+'%'+
         '<img alt="Grad-CAM '+names[j]+'" src="data:image/png;base64,'+model.heat+'">'+
         (model.active ? '' : 'Tanpa aktivasi positif')+'</div>';
     });
@@ -99,7 +99,10 @@ const mission = (() => {
       const row = document.createElement('div');
       row.className = 'word-reading';
       const label = document.createElement('strong');
-      label.textContent = name+' · '+letters.join('')+' · '+count+'/'+target.length+' cocok';
+      const prediction = document.createElement('span');
+      prediction.className = 'glyph';
+      prediction.textContent = letters.join('');
+      label.append(name+' · ', prediction, ' · '+count+'/'+target.length+' cocok');
       row.append(label);
       letters.forEach((l,i) => {
         const button = document.createElement('button');

@@ -46,7 +46,13 @@ function village(root) {
  pause.onclick=()=>motion(!root.classList.contains('still'));
  return (mode,target,score,good)=>{
    root.dataset.mode=mode;
-   find('#title').textContent=mode==='quiz'?'Misi Huruf '+target:mode==='gallery'?'Galeri Dataset':mode==='stats'?'Evaluasi Model':mode==='words'?'Misi Kata':'Desa Aksara';
+   find('#title').textContent=mode==='quiz'?'Misi Huruf ':mode==='gallery'?'Galeri Dataset':mode==='stats'?'Evaluasi Model':mode==='words'?'Misi Kata':'Desa Aksara';
+   if(mode==='quiz' && target){
+     const glyph=document.createElement('span');
+     glyph.className='glyph';
+     glyph.textContent=target;
+     find('#title').append(glyph);
+   }
    find('.stars').hidden=mode!=='quiz';
    find('.stars').setAttribute('aria-label',score+' dari 5 bintang');
    find('.stars').querySelectorAll('svg').forEach((s,i)=>s.classList.toggle('lit',i<score));

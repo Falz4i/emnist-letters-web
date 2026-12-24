@@ -23,11 +23,15 @@ def asset(name):
 
 st.html("""<style>
 @font-face{font-family:Desa;src:url(data:font/ttf;base64,FONTDATA) format("truetype");font-weight:400 700;font-display:swap}
+@font-face{font-family:Andika;src:url(data:font/woff2;base64,ANDIKAFONT) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Nunito;src:url(data:font/woff2;base64,NUNITOFONT) format("woff2");font-weight:400 800;font-display:swap}
 [data-testid="stHeader"],[data-testid="stToolbar"],#MainMenu,footer {display:none}
 .stMainBlockContainer {padding:0!important;max-width:none!important}
 .stApp {background:#582a1d}
 [data-testid="stElementContainer"]:has(.stHtml){display:none}
-</style>""".replace("FONTDATA", asset("pixel.ttf")))
+</style>""".replace("FONTDATA", asset("pixel.ttf"))
+    .replace("ANDIKAFONT", asset("andika.woff2"))
+    .replace("NUNITOFONT", asset("nunito.woff2")))
 
 
 @st.cache_resource

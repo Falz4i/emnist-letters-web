@@ -72,7 +72,7 @@ Enam pengujian mencakup struktur repo, sintaks notebook, gambar kosong, polarita
 
 ![Panorama Desa Aksara](src/web/desa.webp)
 
-Font Pixelify Sans disertakan bersama [lisensi SIL Open Font License](src/web/OFL.txt).
+[Andika Bold](src/web/OFL-andika.txt) menampilkan huruf latihan dan prediksi. [Nunito](src/web/OFL-nunito.txt) digunakan untuk menu, instruksi, dan skor. [Pixelify Sans](src/web/OFL.txt) tetap digunakan pada logo dan papan nama desa. Ketiga font disertakan dalam aplikasi beserta lisensi SIL Open Font License.
 
 | Mode | Langkah | Yang diamati |
 | --- | --- | --- |
