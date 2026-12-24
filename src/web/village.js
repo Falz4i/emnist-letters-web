@@ -18,7 +18,7 @@ function village(root) {
  const leaf=art('...o..../.o.ao.../.roaao.o/..raaaor/roooaor./.rroor../...rb.../..b.....');
  const leg=sprite(art('xggx/xggx/xbbxx/xxxxx'));
  const walk=(name,shape)=>'<div class="'+name+'"><i>'+leg+'</i><i>'+leg+'</i>'+sprite(shape,'body')+'</div>';
- find('.travel').innerHTML=walk('cat',cat)+walk('farmer',farmer);
+ find('.land .travel').innerHTML=walk('cat',cat)+walk('farmer',farmer);
  const badges=[
   '....xxxxx.../...xyyyyyx../..xywwwwwyx./.xywwwwrrwyx/.xywwwrrwwyx/.xywwxrwwwyx/.xywudwwwwyx/.xyudwwwwwyx/..xywwwwwyx./...xyyyyyx../....xxxxx...',
   '..xxxxxxxx../.xxaayyyaxx./.xayywwyyax./.xywwwwwyax./.xwwwlwllwx./.xwllwllwwx./.xwwllwwwwx./.xywwwwwwax./.xayyyyyyax./..xxxxxxxx..',
@@ -27,7 +27,12 @@ function village(root) {
   '.xrrx..xrrx./.xrrxxxxrrx./..xrrrrrrx../...xrrrrx.../..xxxyyxxx../.xyaayyyayx./.xaywwwwyax./.xaywywwyax./.xayyyyyyax./..xaaaaaax../...xxxxxx...'
  ];
  root.querySelectorAll('nav button').forEach((button,i)=>button.insertAdjacentHTML('afterbegin',sprite(art(badges[i]))));
- find('.brand').innerHTML=sprite(book)+'Latih Huruf';
+ find('.brand').innerHTML=sprite(book)+'Beranda';
+ find('.farm-score').innerHTML=sprite(star).repeat(5);
+ const hen=art('.......rr./......rrrr/..x..xwwx./xwx.xwwxwa/xwwwwwwwwx/.xwwwwwrr./..xxxxxx../...a..a...');
+ find('.birds').innerHTML=sprite(hen)+sprite(hen)+sprite(hen);
+ const pencil=art('........rrx/.......rppx/......xwrx./.....xawx../....xyax.../...xyax..../..xyax...../.xyax....../.xwx......./xxx........');
+ [pencil,star,art(badges[2]),book].forEach((pic,i)=>root.querySelectorAll('.place span')[i].insertAdjacentHTML('afterbegin',sprite(pic)));
  find('.sign').insertAdjacentHTML('afterbegin',sprite(leaf));
  find('.sign').insertAdjacentHTML('beforeend',sprite(leaf));
  find('.stars').innerHTML=sprite(star).repeat(5);
@@ -41,6 +46,8 @@ function village(root) {
    pause.textContent=stop?'▶':'Ⅱ';
    pause.title=stop?'Putar animasi':'Jeda animasi';
    pause.setAttribute('aria-label',pause.title);
+   find('#farmMotion').textContent=pause.textContent;
+   find('#farmMotion').setAttribute('aria-label',pause.title);
  }
  motion(pref.matches);
  pause.onclick=()=>motion(!root.classList.contains('still'));

@@ -27,7 +27,7 @@ export default function({parentElement, data, setTriggerValue}) {
  S:'M432 147 C339 40 106 152 183 242 C226 292 468 299 428 407 C395 504 192 522 139 443'
  };
  let uploaded=null;
- let mode='studio', selected='', undo=[], id='', pending=false, pen=false, dirty=false, source='draw';
+ let mode='home', selected='', undo=[], id='', pending=false, pen=false, dirty=false, source='draw';
  let score=0,round=0,targets=[],judged=false;
  scene(mode,'',0);
  const canvas=$('.board canvas'), ctx=canvas.getContext('2d',{willReadFrequently:true}), buttons=all('.samples button');
@@ -36,7 +36,7 @@ export default function({parentElement, data, setTriggerValue}) {
   $('#modalTitle').textContent=title; $('#content').innerHTML=body;$('dialog').showModal()
  }
  $('#close').onclick=()=>$('dialog').close();
- $('#help').onclick=()=>modal('Cara menggunakan','<p>1. Tulis satu huruf besar atau kecil. Goresan pertama akan menggantikan contoh. Gunakan panah untuk membatalkan goresan terakhir.</p><p>2. Atau unggah PNG, JPG, atau WebP berisi satu huruf pada latar polos. Pilih Analisis huruf.</p><p>3. Bandingkan tiga skor softmax tertinggi. Klik peta warna untuk melihat Grad-CAM. Skor tinggi tetap bisa salah.</p><p>Di Galeri, pilih huruf A–Z dan klik contoh untuk melihat prediksi kedua model dan Grad-CAM. Acak gambar memilih contoh lain dari huruf yang sama.</p><p>Misi Kata memakai satu kotak per huruf. Tekan Periksa kata lalu pilih huruf pada hasil untuk membandingkan Grad-CAM. Panah mengganti kata dan mengosongkan kotak.</p><p>Kuis memakai ResNet-18 untuk menilai lima huruf. Setiap jawaban benar memberi satu bintang. Gunakan tombol jeda untuk menghentikan animasi desa. Evaluasi menampilkan hasil uji EMNIST, terpisah dari tulisanmu.</p>');
+ $('#help').onclick=()=>modal('Cara menggunakan','<p>Di peta, klik jalan untuk berjalan atau pilih bangunan untuk masuk. Gunakan WASD atau tombol panah dan tekan Enter di dekat pintu. Tombol Beranda mengembalikanmu ke desa. Bintang menunjukkan skor kuis terbaik selama sesi ini.</p><p>1. Tulis satu huruf besar atau kecil. Goresan pertama akan menggantikan contoh. Gunakan panah untuk membatalkan goresan terakhir.</p><p>2. Atau unggah PNG, JPG, atau WebP berisi satu huruf pada latar polos. Pilih Analisis huruf.</p><p>3. Bandingkan tiga skor softmax tertinggi. Klik peta warna untuk melihat Grad-CAM. Skor tinggi tetap bisa salah.</p><p>Di Galeri, pilih huruf A–Z dan klik contoh untuk melihat prediksi kedua model dan Grad-CAM. Acak gambar memilih contoh lain dari huruf yang sama.</p><p>Misi Kata memakai satu kotak per huruf. Tekan Periksa kata lalu pilih huruf pada hasil untuk membandingkan Grad-CAM. Panah mengganti kata dan mengosongkan kotak.</p><p>Kuis memakai ResNet-18 untuk menilai lima huruf. Setiap jawaban benar memberi satu bintang. Gunakan tombol jeda untuk menghentikan animasi desa. Evaluasi menampilkan hasil uji EMNIST, terpisah dari tulisanmu.</p>');
  const gradText='<p>Grad-CAM memakai gradien skor kelas terhadap fitur model. Kuning menandai area dengan dukungan positif terbesar untuk pilihan model, biru tua menandai dukungan rendah.</p><p>Setiap peta dinormalisasi sendiri. Bandingkan letak area yang disorot, bukan intensitas antarmodel. Goresan putih menunjukkan masukan 28 × 28.</p>';
  // GALLERY
  // WORDS
@@ -96,7 +96,7 @@ export default function({parentElement, data, setTriggerValue}) {
   cards(reply.models);
   const [first,second]=reply.models.map(m=>m.top[0][0]);
   $('#agreement').textContent=first===second?'✓ Kedua model sepakat':'Prediksi berbeda';
-  if(mode==='quiz'){judged=true;if(second===targets[round])score++;quizBar(second)}
+  if(mode==='quiz'){judged=true;if(second===targets[round])score++;farm.record(score);quizBar(second)}
   controls()
  };
  function point(e){const r=canvas.getBoundingClientRect();return [(e.clientX-r.left)*canvas.width/r.width,(e.clientY-r.top)*600/r.height]}
@@ -157,23 +157,30 @@ export default function({parentElement, data, setTriggerValue}) {
    return '<p><b>'+(r.model==='CNN'?'CNN':'ResNet-18')+'</b> · '+counts[i]+' benar dari 800. Kesalahan terbanyak '+order.slice(0,3).map(([v,k])=>String.fromCharCode(k+65)+' ('+v+')').join(', ')+'.</p>'
   }).join('')};select.onchange()
  }
- all('nav button').forEach(b=>b.onclick=()=>{
-  if(mode===b.dataset.tab)return;
+ // FARM
+ const farm = createFarm(navigate);
+ $('.brand').onclick=()=>navigate('home');
+ all('nav button').forEach(b=>b.onclick=()=>navigate(b.dataset.tab));
+ function navigate(next){
+  if(mode===next)return;
+  if(mode==='home')farm.stop();
   if(mode==='gallery')gallery.leave();
   if(mode==='words')mission.leave();
-  mode=b.dataset.tab;judged=false;id='';pending=false;
-  all('nav button').forEach(k=>k.classList.toggle('selected',k===b));
+  mode=next;judged=false;id='';pending=false;
+  all('nav button').forEach(k=>k.classList.toggle('selected',k.dataset.tab===mode));
   $('#stats').hidden=mode!=='stats';$('#words').hidden=mode!=='words';$('#workspace').hidden=mode==='stats'||mode==='words';$('#quizbar').hidden=mode!=='quiz';
   $('#gallery').hidden=mode!=='gallery';$('.paper').hidden=mode==='gallery';
   $('.samples').hidden=$('#upload').hidden=mode==='quiz';
 
-  $('#subtitle').textContent={studio:'Tulis satu huruf A–Z dan bandingkan cara dua model membacanya.',quiz:'Tulis huruf yang diminta, lalu periksa hasilnya.',words:'Latih satu kata dengan menulis huruf per kotak.',gallery:'Pilih huruf dan gambar untuk membandingkan kedua model.',stats:'Bandingkan performa kedua model pada data uji resmi.'}[mode];
+  $('#subtitle').textContent={home:'Pilih kegiatan di desa.',studio:'Tulis satu huruf A–Z dan bandingkan cara dua model membacanya.',quiz:'Tulis huruf yang diminta, lalu periksa hasilnya.',words:'Latih satu kata dengan menulis huruf per kotak.',gallery:'Pilih huruf dan gambar untuk membandingkan kedua model.',stats:'Bandingkan performa kedua model pada data uji resmi.'}[mode];
   scene(mode,'',0);
+  root.scrollIntoView({block:'start',behavior:'instant'});
+  if(mode==='home')return farm.enter();
   if(mode==='gallery')return gallery.enter();
   if(mode==='words')return mission.enter();
   if(mode==='stats')return stats();
   resize();if(mode==='quiz')startQuiz();else sample('A')
- });
+ }
  new ResizeObserver(resize).observe(canvas);
- requestAnimationFrame(()=>{if(mode==='studio'){resize();sample('A')}})
+ farm.enter();
 }

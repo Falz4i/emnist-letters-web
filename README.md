@@ -68,6 +68,14 @@ Enam pengujian mencakup struktur repo, sintaks notebook, gambar kosong, polarita
 
 ## Panduan demo
 
+### Beranda Desa Tani
+
+Pilih gedung untuk berjalan ke pintu dan membuka kegiatannya. Sekolah membuka **Mulai Belajar**, kincir angin membuka **Kuis Huruf**, lumbung membuka **Misi Kata**, dan perpustakaan membuka **Galeri Huruf**. Tombol **Evaluasi Model** berada di bawah peta.
+
+- Klik atau ketuk jalan untuk memindahkan karakter. Gunakan **WASD** atau tombol panah untuk berjalan sendiri, **Enter** di dekat pintu untuk masuk, dan **Esc** untuk menghentikan perjalanan.
+- Klik **Beranda** untuk kembali ke peta. Bintang di kiri atas menunjukkan skor kuis terbaik selama sesi halaman ini.
+- Tombol jeda menghentikan animasi dekoratif dan membuat perjalanan dengan klik berlangsung seketika.
+
 **Desa Aksara** memakai panorama desa musim gugur, karakter petani dan kucing, serta daun dan kunang-kunang bergerak. Tombol jeda di samping Panduan menghentikan animasi. Jika perangkat meminta pengurangan gerak, animasi dimulai dalam keadaan dijeda. Setiap jawaban benar di Kuis menghasilkan satu bintang dari lima. Elemen dekorasi berada di luar kanvas yang dikirim ke model.
 
 ![Panorama Desa Aksara](src/web/desa.webp)

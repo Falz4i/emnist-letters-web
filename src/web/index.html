@@ -1,6 +1,27 @@
-<div id="app" lang="id">
+<div id="app" lang="id" data-mode="home">
+<section id="home" aria-label="Beranda Desa Aksara">
+ <div id="farm" tabindex="0" aria-label="Peta desa. Gunakan WASD atau tombol panah untuk berjalan dan Enter untuk masuk.">
+  <div class="mill" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="stream" aria-hidden="true"></div>
+  <div class="birds" aria-hidden="true"></div>
+  <h1 class="farm-title">Desa Aksara</h1>
+  <button class="farm-score" title="Bintang kuis"></button>
+  <div class="farm-tools"><button id="farmMotion" aria-label="Jeda animasi">Ⅱ</button><button id="farmHelp" aria-label="Panduan">?</button></div>
+  <button class="place school" data-place="studio"><span>Mulai Belajar</span></button>
+  <button class="place windmill" data-place="quiz"><span>Kuis Huruf</span></button>
+  <button class="place barn" data-place="words"><span>Misi Kata</span></button>
+  <button class="place library" data-place="gallery"><span>Galeri Huruf</span></button>
+  <div id="goal" hidden></div>
+  <div class="travel party" aria-hidden="true"></div>
+ </div>
+ <div class="farm-foot">
+   <span id="directions">Gunakan <b>WASD</b> atau klik jalan. Pilih bangunan untuk masuk.</span>
+   <button id="enterPlace" hidden></button>
+   <button id="farmStats">Evaluasi Model</button>
+ </div>
+</section>
 <header><div class="wrap row">
-<div class="brand"><span data-icon="logo"></span>Latih Huruf</div>
+<button class="brand" aria-label="Kembali ke beranda" title="Kembali ke peta desa">Beranda</button>
 <nav><button data-tab="studio" class="selected">Eksplorasi</button><button data-tab="quiz">Kuis</button><button data-tab="words">Misi Kata</button><button data-tab="gallery" aria-label="Galeri Dataset">Galeri</button><button data-tab="stats">Evaluasi</button></nav>
 <div class="tools"><button id="motion" aria-label="Jeda animasi">Ⅱ</button><button id="help"><span data-icon="help"></span>Panduan</button></div>
 </div></header>

@@ -88,8 +88,10 @@ if not all((ROOT/"models"/f"{name}.pt").is_file() for name in ("CNN","ResNet18")
 predictor()
 studio = st.components.v2.component("latih_huruf",
     html=(WEB/"index.html").read_text(encoding="utf8"),
-    css=(WEB/"style.css").read_text(encoding="utf8").replace("PANORAMA", asset("desa.webp")),
+    css=((WEB/"style.css").read_text(encoding="utf8") + (WEB/"farm.css").read_text(encoding="utf8"))
+        .replace("PANORAMA", asset("desa.webp")).replace("FARMMAP", asset("tani.png")),
     js=(WEB/"studio.js").read_text(encoding="utf8")
+        .replace("// FARM", (WEB/"farm.js").read_text(encoding="utf8"))
         .replace("// GALLERY", (WEB/"gallery.js").read_text(encoding="utf8"))
         .replace("// WORDS", (WEB/"words.js").read_text(encoding="utf8"))
         .replace("// VILLAGE", (WEB/"village.js").read_text(encoding="utf8")))
