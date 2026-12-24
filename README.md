@@ -94,7 +94,17 @@ Saat berpindah lewat peta atau menu, petani dan kucing muncul sejenak bersama na
 | **Misi Kata** | Pilih kata dengan panah, isi satu huruf per kotak, lalu tekan **Periksa kata**. | Bandingkan rangkaian prediksi dan jumlah huruf yang cocok per model. Klik huruf hasil untuk melihat kedua peta Grad-CAM. |
 | **Kuis** | Tulis lima huruf acak satu per satu dan tekan **Periksa jawaban**. | Skor bertambah ketika prediksi ResNet-18 sesuai dengan huruf yang diminta. |
 | **Galeri Dataset** | Pilih huruf A–Z, lalu klik gambar atau tekan **Acak gambar**. Panah menelusuri 10 gambar per halaman. | Bandingkan label asli dengan tiga prediksi teratas dan Grad-CAM CNN serta ResNet-18. |
-| **Evaluasi** | Pilih huruf asli, misalnya I, lalu bandingkan kedua model. | Jumlah prediksi benar dari 800 gambar dan tiga kesalahan paling umum pada data uji. |
+| **Evaluasi** | Buka Observatorium dari peta atau menu Evaluasi. | Lima submenu untuk menelusuri hasil eksperimen. |
+
+### Panduan Observatorium
+
+1. **Ringkasan Model** membandingkan akurasi, presisi makro, recall makro, F1 makro, loss uji, parameter, dan waktu training.
+2. **Grafik Training** menampilkan data latih dan validasi selama 12 epoch. Ganti metrik antara akurasi, loss, dan F1 makro. Pilih epoch untuk membandingkan nilai kedua model. Bobot yang dipakai berasal dari epoch 10.
+3. **Confusion Matrix** memuat 26 × 26 jumlah prediksi per model. Baris adalah label asli dan kolom adalah prediksi. Misalnya, pilih I → L untuk membandingkan jumlah kesalahan kedua model.
+4. **Analisis Kesalahan** menampilkan gambar uji asli, label, prediksi dan skor softmax. Klik gambar untuk melihat indeks dan versi besar. Contoh diambil dari data uji resmi, terpisah dari Galeri Huruf.
+5. **Kesimpulan** membahas akurasi, ukuran model, waktu training, dan batas interpretasi hasil.
+
+Data grafik berasal dari [CSV eksperimen](results/metrics). Untuk membuat ulang [contoh kesalahan](results/metrics/mistakes.json), jalankan `python export_mistakes.py data/raw` dari akar repo setelah menyiapkan data uji dan bobot. Skrip menjalankan inferensi tanpa gradien pada 20.800 gambar, memeriksa setiap sel terhadap CSV matriks, lalu menyimpan contoh pertama untuk maksimal tiga prediksi salah paling sering per huruf dan model. Aplikasi membaca hasil yang tersimpan.
 
 **Skenario demo singkat.** Mulai dari A, buka dua peta Grad-CAM, lalu gambar I dan L dengan gaya tulisan yang mirip. Jika hasilnya berbeda, lihat skor kedua dan ketiga. Buka **Evaluasi** untuk memeriksa seberapa sering kedua huruf tertukar pada data uji. Skor kuis mengikuti keputusan model sehingga tulisan yang terbaca oleh manusia tetap dapat dinilai salah.
 

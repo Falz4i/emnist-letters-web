@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const read = name => fs.readFileSync(path.join(__dirname, '../src/web', name+'.js'),'utf8');
 let source=read('studio');
-for (const name of ['farm','words','gallery','village'])
+for (const name of ['observatory','farm','words','gallery','village'])
   source=source.replace('// '+name.toUpperCase(),()=>read(name));
 new Function(source.replace('export default function','return function'));
 const paths=new Function(read('farm')+';return farmPaths()')();

@@ -1,6 +1,7 @@
 """Latih Huruf · jalankan dengan streamlit run app.py."""
 import base64
 import csv
+import json
 from pathlib import Path
 
 import streamlit as st
@@ -45,7 +46,11 @@ def evaluation():
     folder = ROOT / "results/metrics"
     with (folder/"perbandingan.csv").open() as f:
         rows = list(csv.DictReader(f))
+    mistakes = json.loads((folder/"mistakes.json").read_text(encoding="utf8"))
     for row in rows:
+        row["errors"] = mistakes[row["model"]]
+        with (folder/(row["model"]+"_history.csv")).open() as f:
+            row["history"] = [{k:float(v) for k,v in rec.items()} for rec in csv.DictReader(f)]
         with (folder/(row["model"]+"_confusion.csv")).open() as f:
             row["matrix"] = [list(map(int,r[1:])) for r in list(csv.reader(f))[1:]]
     return rows
@@ -88,9 +93,11 @@ if not all((ROOT/"models"/f"{name}.pt").is_file() for name in ("CNN","ResNet18")
 predictor()
 studio = st.components.v2.component("latih_huruf",
     html=(WEB/"index.html").read_text(encoding="utf8"),
-    css=((WEB/"style.css").read_text(encoding="utf8") + (WEB/"farm.css").read_text(encoding="utf8"))
+    css=((WEB/"style.css").read_text(encoding="utf8") + (WEB/"farm.css").read_text(encoding="utf8")
+         + (WEB/"observatory.css").read_text(encoding="utf8"))
         .replace("ROOM_ART", asset("rooms.png")).replace("FARMMAP", asset("tani.png")),
     js=(WEB/"studio.js").read_text(encoding="utf8")
+        .replace("// OBSERVATORY", (WEB/"observatory.js").read_text(encoding="utf8"))
         .replace("// FARM", (WEB/"farm.js").read_text(encoding="utf8"))
         .replace("// GALLERY", (WEB/"gallery.js").read_text(encoding="utf8"))
         .replace("// WORDS", (WEB/"words.js").read_text(encoding="utf8"))

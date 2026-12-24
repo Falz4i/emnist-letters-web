@@ -146,17 +146,7 @@ export default function({parentElement, data, setTriggerValue}) {
   if(round===4)return startQuiz();
   round++;judged=false;clear();quizBar()
  };
- function stats(){
-  const rows=data.evaluation;
-  $('#stats').innerHTML='<div class="panel"><h2>Hasil uji EMNIST Letters</h2><p>20.800 gambar uji · 800 per huruf · bobot terbaik dari epoch 10</p><table><thead><tr><th>Model</th><th>Akurasi</th><th>Presisi makro</th><th>Recall makro</th><th>F1 makro</th><th>Parameter</th></tr></thead><tbody>'+
-    rows.map(r=>'<tr><td>'+(r.model==='CNN'?'CNN':'ResNet-18')+'</td>'+['accuracy','precision_macro','recall_macro','f1_macro'].map(k=>'<td>'+fmt(Number(r[k]))+'</td>').join('')+'<td>'+Number(r.parameters).toLocaleString('id-ID')+'</td></tr>').join('')+
-    '</tbody></table><p>ResNet-18 mengenali 115 gambar lebih banyak dengan benar. CNN memakai sekitar 1/91 jumlah parameter ResNet-18.</p></div><div class="panel"><div class="row"><h2>Kesalahan per huruf</h2><label>Huruf asli &nbsp;<select>'+[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(l=>'<option>'+l+'</option>').join('')+'</select></label></div><div id="comparison"></div></div>';
-  const select=$('#stats select');select.value='I';
-  select.onchange=()=>{$('#comparison').innerHTML=rows.map(r=>{
-   const i=select.selectedIndex, counts=r.matrix[i], order=counts.map((v,k)=>[v,k]).filter(([v,k])=>k!==i&&v).sort((a,b)=>b[0]-a[0]);
-   return '<p><b>'+(r.model==='CNN'?'CNN':'ResNet-18')+'</b> · '+counts[i]+' benar dari 800. Kesalahan terbanyak '+order.slice(0,3).map(([v,k])=>String.fromCharCode(k+65)+' ('+v+')').join(', ')+'.</p>'
-  }).join('')};select.onchange()
- }
+ // OBSERVATORY
  // FARM
  const farm = createFarm(navigate);
  $('.brand').onclick=()=>navigate('home');
