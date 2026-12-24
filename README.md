@@ -76,9 +76,13 @@ Pilih gedung untuk berjalan ke pintu dan membuka kegiatannya. Sekolah membuka **
 - Klik **Beranda** untuk kembali ke peta. Bintang di kiri atas menunjukkan skor kuis terbaik selama sesi halaman ini.
 - Tombol jeda menghentikan animasi dekoratif dan membuat perjalanan dengan klik berlangsung seketika.
 
-**Desa Aksara** memakai panorama desa musim gugur, karakter petani dan kucing, serta daun dan kunang-kunang bergerak. Tombol jeda di samping Panduan menghentikan animasi. Jika perangkat meminta pengurangan gerak, animasi dimulai dalam keadaan dijeda. Setiap jawaban benar di Kuis menghasilkan satu bintang dari lima. Elemen dekorasi berada di luar kanvas yang dikirim ke model.
+### Ruangan dan perpindahan
 
-![Panorama Desa Aksara](src/web/desa.webp)
+Setiap kegiatan memiliki interior tersendiri. Eksplorasi berlangsung di **Ruang Kelas**, Kuis Huruf di **Menara Kincir**, Misi Kata di **Lumbung Kata**, Galeri Huruf di **Perpustakaan**, dan Evaluasi Model di **Observatorium**.
+
+Saat berpindah lewat peta atau menu, petani dan kucing muncul sejenak bersama nama tujuan. Bilah animasi menandai perpindahan ruangan. Hasil prediksi memiliki indikator pemrosesan tersendiri. Tombol jeda melewati transisi ini. Jika perangkat meminta pengurangan gerak, animasi dimulai dalam keadaan dijeda.
+
+![Lima interior Desa Aksara](src/web/rooms.png)
 
 [Andika Bold](src/web/OFL-andika.txt) menampilkan huruf latihan dan prediksi. [Nunito](src/web/OFL-nunito.txt) digunakan untuk menu, instruksi, dan skor. [Pixelify Sans](src/web/OFL.txt) tetap digunakan pada logo dan papan nama desa. Ketiga font disertakan dalam aplikasi beserta lisensi SIL Open Font License.
 

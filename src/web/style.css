@@ -20,7 +20,7 @@ nav button,#help,#motion{background:linear-gradient(#aa5b2b,#733217);box-shadow:
 nav button{padding:10px 12px;font-size:18px}
 #motion{width:39px;font:bold 16px/1.4 Arial}
 button.selected{color:#482011;background:linear-gradient(#ffe799,#ffb54e);box-shadow:inset 0 3px #fff4af,inset 0 -4px #db792b,0 2px #612610;text-shadow:none}
-.land{position:relative;height:clamp(204px,21vw,342px);background:url(data:image/webp;base64,PANORAMA) center 73%/cover no-repeat;image-rendering:pixelated;overflow:hidden;border-bottom:4px solid #59240e}
+.land{position:relative;height:clamp(152px,18vw,324px);background:#4b241a;image-rendering:pixelated;overflow:hidden;border-bottom:4px solid #59240e}
 .sign,.reward,.stars{position:absolute;left:50%;transform:translateX(-50%);z-index:1;gap:13px;white-space:nowrap}
 .sign{top:16%;padding:9px 24px;background:var(--paper);border:3px solid #7a361a;border-radius:18px 18px 9px 9px;box-shadow:0 0 0 5px #c67536,0 0 0 8px #57251a,0 12px #4b1b1877,inset 0 3px #fff7ce,inset 0 -4px #e3a45c}
 .sign:before,.sign:after{content:"";width:8px;height:120px;background:repeating-linear-gradient(40deg,#8a3e1d 0 4px,#ffcd73 4px 7px);position:absolute;bottom:calc(100% + 7px);border:2px solid #4f210e;left:12%}
@@ -32,7 +32,7 @@ h1{font:700 clamp(26px,3.1vw,50px)/1.13 var(--pixel);text-shadow:0 3px #edb06a}
 .stars svg,.reward svg{width:28px;height:28px}
 .stars svg:not(.lit){opacity:.52;filter:grayscale(1)}
 .reward{left:68%;top:55%;opacity:0;color:#fff4bd;background:#456020;border:2px solid #fff4bd;padding:5px 12px;font:700 20px var(--ui);border-radius:6px}
-.travel{position:absolute;width:clamp(118px,11vw,180px);height:clamp(82px,8vw,128px);bottom:17%;left:26%;animation:journey 21s steps(160) infinite;pointer-events:none}
+.travel{position:absolute;width:clamp(118px,11vw,180px);height:clamp(82px,8vw,128px);bottom:17%;left:26%;pointer-events:none}
 .travel div{position:absolute;bottom:0;height:100%;width:55%;right:0}
 .travel .cat{right:60%;width:37%;height:43%}
 .travel div:before{content:"";position:absolute;bottom:-3%;width:84%;height:11%;border-radius:50%;background:#542e1a66;left:9%}
@@ -42,14 +42,10 @@ h1{font:700 clamp(26px,3.1vw,50px)/1.13 var(--pixel);text-shadow:0 3px #edb06a}
 .travel .cat i{left:24%;width:19%}.travel .cat i:nth-child(2){left:65%}
 .travel i svg{width:100%;height:auto}
 .weather{position:absolute;inset:0;pointer-events:none}
-.weather i,.weather b{position:absolute}
-.weather i{top:-22px;animation:fall var(--speed) steps(60) var(--delay) infinite}
-.weather i:nth-child(odd) svg{width:13px}
+.weather b{position:absolute}
 .weather b{width:4px;height:4px;background:#fff9bc;box-shadow:0 0 8px 4px #ffdb26;animation:twinkle 3s steps(6) var(--delay) infinite}
-@keyframes journey{0%{left:23%}49.99%{left:59%;transform:scaleX(1)}50%{left:59%;transform:scaleX(-1)}99.99%{left:23%;transform:scaleX(-1)}}
 @keyframes walk{from{transform:translate(-34%,-12%) rotate(20deg)}to{transform:translate(34%,0) rotate(-24deg)}}
 @keyframes bob{50%{transform:translateY(-4%)}}
-@keyframes fall{0%{transform:translate(0,0)}40%{transform:translate(54px,100px) rotate(150deg)}100%{transform:translate(-26px,430px) rotate(430deg)}}
 @keyframes twinkle{0%,100%{opacity:0}55%{opacity:1;transform:translateY(-13px)}}
 .still *{animation-play-state:paused!important}
 #subtitle{position:absolute;clip-path:inset(100%);height:1px;width:1px;overflow:hidden}
@@ -109,7 +105,7 @@ nav button{padding:9px 11px}.tabs,.tools,nav{gap:6px}.tools button,.tabs button{
 .wrap{max-width:540px}.columns{grid-template-columns:1fr;gap:23px}header .wrap{flex-wrap:wrap;gap:7px;padding-top:7px;padding-bottom:12px}
 .brand svg{width:36px;height:35px}.brand{font-size:22px;gap:6px}nav{order:3;width:100%}nav button{font-size:17px;padding:7px 4px;flex:1}
 #help,#motion,.tabs button,.tools button{font-size:15px;padding:6px;gap:5px}
-#motion{width:32px}.land{height:184px;background-position:40% 65%}.sign{padding:6px 10px;gap:6px;top:15%}
+#motion{width:32px}.land{height:clamp(120px,25vw,165px)}.sign{padding:6px 10px;gap:6px;top:15%}
 .sign svg{width:20px;height:20px}.travel{width:89px;height:63px;bottom:15%}.stars{top:auto;bottom:11%;right:3%;padding:4px}.stars svg{width:16px;height:16px}
 .board{height:240px}.samples{justify-content:space-between;font-size:12px;gap:3px}.samples button{width:28px}.bottom{font-size:11px}.legend i{width:60px}.legend{gap:6px;font-size:12px}.output{grid-template-columns:16% 1fr 28%}.bars>div{font-size:12px}.bars strong{min-width:50px}.big{font-size:40px}h2{font-size:21px}#agreement{font-size:11px}.model{font-size:18px}
 #quizbar{gap:5px 10px;padding:12px;font-size:14px}#quizbar button{font-size:14px;padding:5px}#clear{font-size:0;gap:0}
@@ -180,4 +176,42 @@ nav button{padding:9px 11px}.tabs,.tools,nav{gap:6px}.tools button,.tabs button{
  .samples{flex-wrap:wrap}
  .big{font-size:36px}
  .bottom{flex-wrap:wrap}
+}
+
+/* Five panoramas share a single sprite sheet. */
+#app[data-mode=studio]{--row:0%;--wall:#144737;--edge:#42715b}
+#app[data-mode=quiz]{--row:25%;--wall:#81471b;--edge:#c9852b}
+#app[data-mode=words]{--row:50%;--wall:#702526;--edge:#ad4333}
+#app[data-mode=gallery]{--row:75%;--wall:#244647;--edge:#438685}
+#app[data-mode=stats]{--row:100%;--wall:#202349;--edge:#515497}
+#app:not([data-mode=home]){
+ background:repeating-linear-gradient(90deg,#12081529 0 3px,#ffda9c0d 3px 6px,transparent 6px 54px),
+ linear-gradient(180deg,var(--edge),var(--wall) 75%);
+}
+.land:before{
+ content:"";position:absolute;inset:0;
+ background:url(data:image/png;base64,ROOM_ART) center var(--row)/100% 500% no-repeat;
+ min-width:calc(5 * 152px);left:50%;right:auto;width:100%;transform:translateX(-50%);
+}
+#app .sign{top:12%;padding:6px 18px;background:var(--wall);color:#fff6ce;box-shadow:0 0 0 4px #e2a153,0 0 0 7px #542412,0 9px #361816}
+#title{font-size:clamp(23px,2.5vw,42px);text-shadow:0 3px #341818;outline:none}
+#app .weather b{width:3px;height:3px;box-shadow:0 0 6px 2px #ffdc75}
+#app .bottom{color:#fff5e4}
+#app .stars{top:auto;bottom:12%;right:3%}
+#app .reward{top:55%;left:50%}
+#passage{
+ position:fixed;inset:0;z-index:1000;display:grid;place-items:center;overflow:hidden;
+ background:radial-gradient(ellipse at center,#4a2a25,#1c101c 74%);color:#fff3c9;
+}
+.arrival{width:min(86vw,420px);text-align:center;font:800 clamp(18px,2.5vw,26px) var(--ui)}
+#passage .travel{position:relative;left:auto;bottom:auto;margin:0 auto 22px;width:140px;height:104px}
+#passage .travel div:before{background:#10081680}
+.journeyTrack{margin:18px auto 0;width:74%;padding:4px;background:#21101a;border:3px solid #f3bb70;border-radius:7px}
+.journeyTrack i{display:block;height:10px;background:repeating-linear-gradient(90deg,#ffe883 0 calc(8.333% - 3px),transparent calc(8.333% - 3px) 8.333%);transform-origin:left}
+@media(max-width:760px){
+ .land:before{min-width:0;width:max(100%,min(560px,125%))}
+ #app .sign{padding:5px 10px;gap:6px}
+ #title{font-size:clamp(18px,4.5vw,24px)}
+ #app .stars{padding:3px;gap:3px;bottom:14%}
+ #app .stars svg{width:15px;height:15px}
 }

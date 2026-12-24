@@ -161,9 +161,37 @@ export default function({parentElement, data, setTriggerValue}) {
  const farm = createFarm(navigate);
  $('.brand').onclick=()=>navigate('home');
  all('nav button').forEach(b=>b.onclick=()=>navigate(b.dataset.tab));
- function navigate(next){
-  if(mode===next)return;
+ const passage=$('#passage');
+ const screens=all('#home,header,.land,main');
+ async function navigate(next){
+  if(mode===next||!passage.hidden)return;
   if(mode==='home')farm.stop();
+  if(root.classList.contains('still')||!passage.animate){
+    switchRoom(next);
+    focusRoom();
+    return;
+  }
+  $('#journeyName').textContent=next==='home'?'Kembali ke desa…':'Masuk ke '+roomNames[next]+'…';
+  passage.hidden=false;
+  screens.forEach(el=>el.inert=true);
+  try{
+    await passage.animate([{opacity:0},{opacity:1}],150).finished;
+    switchRoom(next);
+    await $('#passage .journeyTrack i').animate(
+      [{transform:'scaleX(0)'},{transform:'scaleX(1)'}],
+      {duration:520,easing:'steps(12)'}
+    ).finished;
+    await passage.animate([{opacity:1},{opacity:0}],180).finished;
+  }finally{
+    screens.forEach(el=>el.inert=false);
+    passage.hidden=true;
+    focusRoom();
+  }
+ }
+ function focusRoom(){
+  $(mode==='home'?'#farm':'#title').focus({preventScroll:true});
+ }
+ function switchRoom(next){
   if(mode==='gallery')gallery.leave();
   if(mode==='words')mission.leave();
   mode=next;judged=false;id='';pending=false;

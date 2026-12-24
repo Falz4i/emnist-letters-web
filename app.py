@@ -89,7 +89,7 @@ predictor()
 studio = st.components.v2.component("latih_huruf",
     html=(WEB/"index.html").read_text(encoding="utf8"),
     css=((WEB/"style.css").read_text(encoding="utf8") + (WEB/"farm.css").read_text(encoding="utf8"))
-        .replace("PANORAMA", asset("desa.webp")).replace("FARMMAP", asset("tani.png")),
+        .replace("ROOM_ART", asset("rooms.png")).replace("FARMMAP", asset("tani.png")),
     js=(WEB/"studio.js").read_text(encoding="utf8")
         .replace("// FARM", (WEB/"farm.js").read_text(encoding="utf8"))
         .replace("// GALLERY", (WEB/"gallery.js").read_text(encoding="utf8"))

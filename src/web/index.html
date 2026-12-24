@@ -1,4 +1,11 @@
 <div id="app" lang="id" data-mode="home">
+<div id="passage" role="status" aria-live="polite" hidden>
+ <div class="arrival">
+  <div class="travel" aria-hidden="true"></div>
+  <div id="journeyName"></div>
+  <div class="journeyTrack" aria-hidden="true"><i></i></div>
+ </div>
+</div>
 <section id="home" aria-label="Beranda Desa Aksara">
  <div id="farm" tabindex="0" aria-label="Peta desa. Gunakan WASD atau tombol panah untuk berjalan dan Enter untuk masuk.">
   <div class="mill" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -27,8 +34,7 @@
 </div></header>
 <div class="land">
  <div class="weather" aria-hidden="true"></div>
- <div class="sign"><h1 id="title">Desa Aksara</h1></div>
- <div class="travel" aria-hidden="true"></div>
+ <div class="sign"><h1 id="title" tabindex="-1">Desa Aksara</h1></div>
  <div class="reward" aria-hidden="true"></div>
  <div class="stars" role="img" hidden></div>
 </div>

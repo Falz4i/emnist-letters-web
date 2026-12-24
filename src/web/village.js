@@ -1,4 +1,8 @@
 // Original sprites. Each character is one pixel in the palette.
+const roomNames={
+ home:'Desa Aksara', studio:'Ruang Kelas', quiz:'Menara Kincir',
+ words:'Lumbung Kata', gallery:'Perpustakaan', stats:'Observatorium'
+};
 function village(root) {
  const find = s=>root.querySelector(s);
  const colors={x:'#381b22',b:'#713428',o:'#df6421',r:'#b62e22',a:'#ffab35',y:'#ffe58a',
@@ -18,7 +22,7 @@ function village(root) {
  const leaf=art('...o..../.o.ao.../.roaao.o/..raaaor/roooaor./.rroor../...rb.../..b.....');
  const leg=sprite(art('xggx/xggx/xbbxx/xxxxx'));
  const walk=(name,shape)=>'<div class="'+name+'"><i>'+leg+'</i><i>'+leg+'</i>'+sprite(shape,'body')+'</div>';
- find('.land .travel').innerHTML=walk('cat',cat)+walk('farmer',farmer);
+ find('#passage .travel').innerHTML=walk('cat',cat)+walk('farmer',farmer);
  const badges=[
   '....xxxxx.../...xyyyyyx../..xywwwwwyx./.xywwwwrrwyx/.xywwwrrwwyx/.xywwxrwwwyx/.xywudwwwwyx/.xyudwwwwwyx/..xywwwwwyx./...xyyyyyx../....xxxxx...',
   '..xxxxxxxx../.xxaayyyaxx./.xayywwyyax./.xywwwwwyax./.xwwwlwllwx./.xwllwllwwx./.xwwllwwwwx./.xywwwwwwax./.xayyyyyyax./..xxxxxxxx..',
@@ -37,7 +41,6 @@ function village(root) {
  find('.sign').insertAdjacentHTML('beforeend',sprite(leaf));
  find('.stars').innerHTML=sprite(star).repeat(5);
  let html='';
- for(let i=0;i<15;i++)html+='<i style="left:'+((i*37+8)%99)+'%;--delay:-'+(i*1.7)+'s;--speed:'+(7+i%6)+'s">'+sprite(leaf)+'</i>';
  for(let i=0;i<16;i++)html+='<b style="left:'+((i*41+1)%98)+'%;top:'+(45+(i*13)%48)+'%;--delay:-'+(i*.31)+'s"></b>';
  find('.weather').innerHTML=html;
  const pause=find('#motion'),pref=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -53,13 +56,7 @@ function village(root) {
  pause.onclick=()=>motion(!root.classList.contains('still'));
  return (mode,target,score,good)=>{
    root.dataset.mode=mode;
-   find('#title').textContent=mode==='quiz'?'Misi Huruf ':mode==='gallery'?'Galeri Dataset':mode==='stats'?'Evaluasi Model':mode==='words'?'Misi Kata':'Desa Aksara';
-   if(mode==='quiz' && target){
-     const glyph=document.createElement('span');
-     glyph.className='glyph';
-     glyph.textContent=target;
-     find('#title').append(glyph);
-   }
+   find('#title').textContent=roomNames[mode];
    find('.stars').hidden=mode!=='quiz';
    find('.stars').setAttribute('aria-label',score+' dari 5 bintang');
    find('.stars').querySelectorAll('svg').forEach((s,i)=>s.classList.toggle('lit',i<score));

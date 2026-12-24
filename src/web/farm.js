@@ -50,7 +50,7 @@ function farmPaths(){
 
 function createFarm(open){
   const map=$('#farm'), party=$('.party'), goal=$('#goal'), enter=$('#enterPlace');
-  party.innerHTML=$('.land .travel').innerHTML;
+  party.innerHTML=$('#passage .travel').innerHTML;
   const farmer=party.querySelector('.farmer'), cat=party.querySelector('.cat');
   const doors={studio:[400,352],quiz:[1312,352],words:[368,720],gallery:[1272,736]};
   const places=all('.place'), paths=farmPaths();
