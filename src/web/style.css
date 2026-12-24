@@ -190,7 +190,8 @@ nav button{padding:9px 11px}.tabs,.tools,nav{gap:6px}.tools button,.tabs button{
 }
 .land:before{
  content:"";position:absolute;inset:0;
- background:url(data:image/png;base64,ROOM_ART) center var(--row)/100% 500% no-repeat;
+ background-image:url(data:image/png;base64,ROOM_ART);
+ background-size:100% 500%;background-position:center var(--row);background-repeat:no-repeat;
  min-width:calc(5 * 152px);left:50%;right:auto;width:100%;transform:translateX(-50%);
 }
 #app .sign{top:12%;padding:6px 18px;background:var(--wall);color:#fff6ce;box-shadow:0 0 0 4px #e2a153,0 0 0 7px #542412,0 9px #361816}
